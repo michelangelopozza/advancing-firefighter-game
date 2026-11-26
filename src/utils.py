@@ -220,15 +220,24 @@ def calculate_burned_nodes(b, V, T):
     
     return sum
 
-def results_single_graph_vocabulary(G, V, T, m, b, d, type_graph): # type_graph: Gabriel or Delaunay
-    T_opt=get_T_opt(b, V, T)
-    return {
-        f"{type_graph}_Time": m.Runtime,
-        f"{type_graph}_Gap": 100*m.MIPGAP,
-        f"{type_graph}_Opt": int(m.Status==GRB.OPTIMAL),
-        f"{type_graph}_T_opt": T_opt,
-        f"{type_graph}_Burn": calculate_burned_nodes(b, V, T_opt)
-    }
+def results_single_graph_vocabulary(G, V, T, m, b, type_graph): # type_graph: Gabriel or Delaunay
+    if m.SolCount > 0:
+        T_opt=get_T_opt(b, V, T)
+        return {
+            f"{type_graph}_Time": m.Runtime,
+            f"{type_graph}_Gap": 100*m.MIPGAP,
+            f"{type_graph}_Opt": int(m.Status==GRB.OPTIMAL),
+            f"{type_graph}_T_opt": T_opt,
+            f"{type_graph}_Burn": calculate_burned_nodes(b, V, T_opt)
+        }
+    else:
+        return {
+            f"{type_graph}_Time": m.Runtime,
+            f"{type_graph}_Gap": np.nan,
+            f"{type_graph}_Opt": 0,
+            f"{type_graph}_T_opt": np.nan,
+            f"{type_graph}_Burn": np.nan,
+        }
 
 def results_single_graph_vocabulary_other_tests(G, m, type_graph): # type_graph: Gabriel or Delaunay
     return {
@@ -239,13 +248,13 @@ def results_single_graph_vocabulary_other_tests(G, m, type_graph): # type_graph:
 
 def compute_mean_graph_vocabulary(info, N_test, type_graph):
     sums = {key:0.0 for key in info[0]}
-
+    # check not nan
     for i in range(N_test):
         for key in info[0]:
             sums[key] += info[i][key]
 
     for key in sums:
-        if key != f"{type_graph}_Opt":
+        if key != f"{type_graph}_Opt" and key != "{type_graph}_Feas":
             sums[key] = sums[key]/N_test
 
     return sums
@@ -262,7 +271,6 @@ def test_information_vocabulary(nodes, n_fires, n_firefighters, info_G, info_D):
 def test_2_information_vocabulary(n_T_max, nodes, T_value, info_G, info_D):
     general_info = {
         "T_max_type": n_T_max,
-        "Nodes": nodes,
         "T": T_value,
     }
 
@@ -313,33 +321,26 @@ def preprocessing_b(G, V, F, T, b):
 def preprocessing_x(G, V, F, T, x):
     for i in F:
         for k in get_N(i, G):
-            x[k, i, 1].lb = 0
             x[k, i, 1].ub = 0
 
     for i in (set(V)-set(F)):
         for j in get_N(i, G):
-            x[i, j, 1].lb = 0
             x[i, j, 1].ub = 0
         for k in (set(get_N(i, G))-set(F)):
-            x[k, i, 1].lb = 0
             x[k, i, 1].ub = 0
 
     for i in F:
         for k in get_N(i, G):
             for t in range(2, T+1):
-                x[k, i, t].lb = 0
                 x[k, i, t].ub = 0
-                x[i, k, t].lb = 0
                 x[i, k, t].ub = 0
 
     distances = dict(nx.multi_source_dijkstra_path_length(G, F))
     for i in V:
         for j in get_N(i, G):
             for t in range(2, min(distances[i]+1, T+1)):
-                x[i, j, t].lb = 0
                 x[i, j, t].ub = 0
             for t in range(2, min(distances[i], T+1)):
-                x[j, i, t].lb = 0
                 x[j, i, t].ub = 0
     return x
 
@@ -495,7 +496,7 @@ def get_largest_r(c, B, n_points):
             return r
         r += 1
 
-        return r-1
+    return r-1
 
 def get_largest_t(c, B, n_points, f):
     c_sorted = dict(sorted(c.items(), key=lambda item: item[1]))
@@ -528,3 +529,39 @@ def get_T_max_CVFG(V, F, d, c, B):
     Tmax_c5 = math.ceil(get_largest_t)
 
     return [Tmax_c0, Tmax_c1, Tmax_c2, Tmax_c3, Tmax_c4, Tmax_c5]
+
+def add_density_graph(G, points, target_degree):
+    rng = np.random.default_rng()
+
+    n = G.number_of_nodes()
+    target_edges = round(target_degree*n/2)        # grado medio = 2|E|/n
+    n_to_add = target_edges - G.number_of_edges()
+
+    # find the missing edges between nodes
+    missing_edges = []
+    probabilities = []
+    sum_prob = 0
+    for i in range(n):
+        for j in range(i+1, n):
+            if not G.has_edge(i, j):
+                missing_edges.append((i, j))
+                length = np.linalg.norm(points[i] - points[j])
+                probabilities.append(1/length)
+                sum_prob += 1/length
+
+    # normalization of probability
+    probabilities = np.array(probabilities)
+    probabilities /= sum_prob
+
+    chosen = rng.choice(len(missing_edges), size=n_to_add, replace=False, p=probabilities)
+
+    G_dense = G.copy()
+    G_dense.add_edges_from(missing_edges[k] for k in chosen)
+    return G_dense
+
+def solution_existance(m):
+    if m.SolCount == 0:
+        return False
+    
+    return True
+

@@ -67,6 +67,7 @@ def CFG_improved(G, T, n_firefighters, F, relax="none", alpha=0.7, preprocessing
 
     m = gp.Model("CFG_with_options")
     m.Params.OutputFlag = 0
+    m.Params.TimeLimit = 300
 
     vtype_b = GRB.BINARY
     vtype_d = GRB.BINARY
@@ -147,68 +148,6 @@ def CFG_improved(G, T, n_firefighters, F, relax="none", alpha=0.7, preprocessing
 
     return m, b, d
 
-
-# def CFG_improved(G, T, n_firefighters, F, alpha=0.7, relax="none"):
-
-#     assert 0 <= alpha <= 1, "alpha must be in [0,1]"
-#     assert relax == "defense" or relax == "fires" or relax == "none", "relax must be equal to defense, fires or none"
-
-#     V = utils.get_V(G)
-
-#     m = gp.Model("CFG_improved")
-
-#     vtype_b = GRB.BINARY
-#     vtype_d = GRB.BINARY
-
-#     # relax none or one of the variables
-#     if relax == "defense":
-#         vtype_d = GRB.CONTINUOUS
-#     elif relax == "fires":
-#         vtype_b = GRB.CONTINUOUS
-
-#     # 3.1i
-#     b = m.addVars(V, range(T+1), vtype=vtype_b, lb=0, ub=1, name="b")
-#     d = m.addVars(V, range(T+1), vtype=vtype_d, lb=0, ub=1, name="d")
-
-
-#     m.addConstrs(
-#         (b[i, t-1] <= b[i, t] for i in V for t in range(1, T+1)),
-#         name="3.1b"
-#     )
-
-#     m.addConstrs(
-#         (d[i, t-1] <= d[i, t] for i in V for t in range(1, T+1)),
-#         name="3.1c"
-#     )
-
-#     m.addConstrs(
-#         (b[i, t-1] <= b[j, t] + d[j, t] for i in V for j in utils.get_N(i, G) for t in range(1, T+1)),
-#         name="3.1d"
-#     )
-
-#     m.addConstrs(
-#         (b[i, t] + d[i, t] <= 1 for i in V for t in range(1, math.ceil(alpha*T)+1)),
-#         name="3.1e_alpha"
-#     )
-
-#     m.addConstrs(
-#         (gp.quicksum(d[i, t] for i in V) <= n_firefighters*t for t in range(1, T+1)),
-#         name="3.2"
-#     )
-
-#     for i in F:
-#         # 3.1g
-#         b[i, 0].lb = 1
-#         b[i, 0].ub = 1
-        
-#     # preprocessing
-#     b = utils.preprocessing_b(G, V, F, T, b)
-
-#     m.setObjective(gp.quicksum(b[i, T] for i in V), GRB.MINIMIZE)
-
-#     m.optimize()
-
-#     return m, b, d
 
 def CF1(G, T, n_firefighters, F):
 

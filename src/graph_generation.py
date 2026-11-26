@@ -4,7 +4,7 @@ from scipy.spatial import Delaunay
 import matplotlib.pyplot as plt
 from src.graph_status import Status
 
-
+# MAX and MIN coordinates of the plane where the points are generated
 MAX_COORD = 10
 MIN_COORD = 0
 
@@ -44,7 +44,7 @@ def GabrielGraph(points):
     G = DelaunayGraph(points)
     
     # edges is like (0, 91), (0, 62), (0, 41), ..., (39, 79), (39, 99), ...
-    for e in G.edges():
+    for e in list(G.edges()):
     
         # nodes contains the 100 indeces of the nodes
         for other in G.nodes():
