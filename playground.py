@@ -4,6 +4,7 @@ import src.utils as utils
 import matplotlib.pyplot as plt
 import src.models as models
 from src.graph_generation import getPoints, DelaunayGraph, GabrielGraph
+from src.FirefighterGame import FirefighterGame
 
 vals = np.column_stack((
         np.random.uniform(0, 10, 10),
@@ -48,3 +49,25 @@ utils.get_largest_r(c, B, 10)
 array = ["aa", "bb"]
 print("a" in array)
 print(*array)
+
+fig, ax = plt.subplots(figsize=(8,8))
+utils.plot_graph(ax, G, points, "Gabriel Graph")
+plt.show()
+degrees = dict(G.degree())
+avg_degree = sum(degrees.values())/len(degrees)
+print(avg_degree)
+
+G = utils.add_density_graph(G, points, 9)
+fig, ax = plt.subplots(figsize=(8,8))
+utils.plot_graph(ax, G, points, "Gabriel Graph denser")
+plt.show()
+
+degrees = dict(G.degree())
+avg_degree = sum(degrees.values())/len(degrees)
+print(avg_degree)
+
+
+fg1 = FirefighterGame(10, 20, 1, 1, graph_type="gabriel")
+fig, ax = plt.subplots(figsize=(8,8))
+utils.plot_graph(ax, fg1.G, fg1.points, "Gabriel Graph")
+plt.show()
