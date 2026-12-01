@@ -318,6 +318,53 @@ def preprocessing_b(G, V, F, T, b):
             b[i, t].ub = 0
     return b
 
+
+########
+def preprocessing_CFG(game, T, b):
+    """
+        Take the dict of distances between all the nodes in G and the ones in the set F
+        For each node assign b[i, t].ub=0 for t<min_{j in F}(dist(i,j), T+1)
+        T+1 because time goes from 0 to T
+    """
+    distances = game.dist_F
+    for i in game.V:
+        for t in range(min(distances[i], T + 1)):
+            b[i, t].ub = 0
+    return b
+
+
+def preprocessing_CF2(game, T, x):
+    V = game.V
+    F = game.F
+    N = game.N
+
+    for i in F:
+        for k in N[i]:
+            x[k, i, 1].ub = 0
+
+    for i in (set(V)-set(F)):
+        for j in N[i]:
+            x[i, j, 1].ub = 0
+        for k in (set(N[i])-set(F)):
+            x[k, i, 1].ub = 0
+
+    for i in F:
+        for k in N[i]:
+            for t in range(2, T+1):
+                x[k, i, t].ub = 0
+                x[i, k, t].ub = 0
+
+    distances = game.dist_F
+    for i in V:
+        for j in N[i]:
+            for t in range(2, min(distances[i]+1, T+1)):
+                x[i, j, t].ub = 0
+            for t in range(2, min(distances[i], T+1)):
+                x[j, i, t].ub = 0
+    return x
+
+##########
+
 def preprocessing_x(G, V, F, T, x):
     for i in F:
         for k in get_N(i, G):
@@ -552,7 +599,6 @@ def add_density_graph(G, points, target_degree):
     # normalization of probability
     probabilities = np.array(probabilities)
     probabilities /= sum_prob
-
     chosen = rng.choice(len(missing_edges), size=n_to_add, replace=False, p=probabilities)
 
     G_dense = G.copy()
