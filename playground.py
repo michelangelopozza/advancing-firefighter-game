@@ -71,3 +71,9 @@ fg1 = FirefighterGame(10, 20, 1, 1, graph_type="gabriel")
 fig, ax = plt.subplots(figsize=(8,8))
 utils.plot_graph(ax, fg1.G, fg1.points, "Gabriel Graph")
 plt.show()
+
+print(fg1.degree)
+
+a = "bbb"
+print(a)
+print(isinstance((a,), tuple))
