@@ -67,7 +67,6 @@ def CFG_improved(G, T, n_firefighters, F, relax="none", alpha=0.7, preprocessing
 
     m = gp.Model("CFG_with_options")
     m.Params.OutputFlag = 0
-    m.Params.TimeLimit = 300
 
     vtype_b = GRB.BINARY
     vtype_d = GRB.BINARY
@@ -144,7 +143,7 @@ def CFG_improved(G, T, n_firefighters, F, relax="none", alpha=0.7, preprocessing
     # 3.1a
     m.setObjective(gp.quicksum(b[i, T] for i in V), GRB.MINIMIZE)
 
-    m.optimize()
+    #m.optimize()
 
     return m, b, d
 
