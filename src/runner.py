@@ -1,13 +1,138 @@
 import numpy as np
 import os
 from tqdm import tqdm
+import pandas as pd
 
 import matplotlib.pyplot as plt
 from src.graph_generation import getPoints, DelaunayGraph, GabrielGraph
 import src.utils as utils
 from src.models import optimization_problems, relax_availables, CFG, CFG_improved
+from src.FirefighterGame import FirefighterGame
+import gurobipy as gp
+from gurobipy import GRB
 
 from src.configurations import *
+
+
+def variant_columns(variant):
+    columns = {}
+    for key, value in variant.items():
+        # find all the configurations in variants that are a list or a tuple and concatenate the elements using '+'
+        if isinstance(value, (list, tuple)):
+            if value:
+                value = "+".join(value) 
+            else:
+                value = "none"
+        columns[key] = value
+    return columns
+
+# solve the game and return in output the values
+def run_single(game, model_name, T, variant, time_limit):
+    m = game.solve(model_name, T, time_limit=time_limit, **variant)
+    return {
+        "graph": game.graph_type,
+        "time": m.Runtime,
+        "status": m.Status,
+        "optimal": int(m.Status == GRB.OPTIMAL),
+        "feasible": int(m.SolCount > 0),
+        "gap": 100 * m.MIPGap if m.SolCount > 0 else float("nan"),
+        "obj": m.ObjVal if m.SolCount > 0 else float("nan"),
+        "T_opt": game.get_T_opt(),
+        "n_burned": len(game.burn) if m.SolCount > 0 else float("nan"),
+    }
+
+
+def run_experiment(name, exp, out_dir="results", time_limit=300):
+    """
+        run_experiment(name_of_test, experiment_parameters, output_directory, time_limit)
+        -> dataframe containing one row per experiment
+    """
+    
+    models = exp["model"] 
+    graphs = exp["graphs"]
+    
+    rows = []
+    combinations = list(product(models, exp["T_max"], exp["variants"], exp["params"], exp["seeds"], graphs))
+
+    for model, T_type, variant, params, seed, graph in tqdm(combinations):
+        game = FirefighterGame(params["n_points"], seed, params["n_fires"], params["n_firefighters"], graph_type=graph)
+        degree = params["degree"]
+        
+        # denser graphs
+        if degree is not None:
+            game.densify(degree)
+
+        T = utils.get_T_max(params["n_points"], params["n_fires"], params["n_firefighters"])[T_type]
+
+        row = run_single(game, model, T, variant, time_limit)
+        
+        row.update(params)
+        row.update(model=model, seed=seed, T_max=T_type, T=T)
+        
+        row["degree"] = game.degree
+        # row for denser graphs
+        row["p_burn"] = 100*row["n_burned"]/params["n_points"]
+
+        # modify the variant column name
+        row.update(variant_columns(variant))
+        row["variant"] = str(variant)
+        
+        rows.append(row)
+
+        pd.DataFrame(rows).to_csv(f"{out_dir}/{name}_runs.csv", index=False)
+
+    return pd.DataFrame(rows)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 def run_test(test_name, config, path):
     opt_name = config["opt_name"]
