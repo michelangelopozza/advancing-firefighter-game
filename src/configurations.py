@@ -1,16 +1,15 @@
 from itertools import product
 
-SEEDS = [57, 982, 4, 322, 81]
-SEEDS_SMALL = [57, 4, 81]
+#SEEDS = [57, 982, 4, 322, 81]
+SEEDS = [57, 4, 322]
 
 def grid(**axes):
     """grid(a=[1,2], b=[3]) -> [{'a':1,'b':3}, {'a':2,'b':3}]"""
     return [dict(zip(axes.keys(), values)) for values in product(*axes.values())]
 
-SMALL_D1 = grid(n_points=[10, 20, 30], n_fires=[1, 2, 3], n_firefighters=[1], degree=[None])
+SMALL_D1 = grid(n_points=[50, 100], n_fires=[1, 2, 3], n_firefighters=[1], degree=[None])
 
-TABLE1_PARAMS = (grid(n_points=[10, 20], n_fires=[1, 2, 3], n_firefighters=[1, 2, 3], degree=[None]) +
-                grid(n_points=[30], n_fires=[1, 3, 5], n_firefighters=[1, 3, 5], degree=[None])                
+TABLE1_PARAMS = (grid(n_points=[50, 100], n_fires=[1, 2, 3], n_firefighters=[1, 2, 3], degree=[None])
 )
 
 VARIANT_5 = (
@@ -33,10 +32,8 @@ VARIANT_5 = (
 )
 
 TABLE7_PARAMS = (
-    grid(n_points=[10, 20], n_fires=[1, 2], n_firefighters=[1],
-                      degree=[None, 6, 7])
-                 + grid(n_points=[30], n_fires=[1, 3], n_firefighters=[1],
-                        degree=[None, 6, 7])
+    grid(n_points=[50, 100], n_fires=[1, 2], n_firefighters=[1],
+                      degree=[None, 10, 15])
 )
 
 TABLE15_PARAMS = (
@@ -65,7 +62,7 @@ EXPERIMENTS = {
         "T_max": [0, 1, 2, 3, 4],
         "seeds": SEEDS,
         "variants": [{}],
-        "params": grid(n_points=[10, 20, 30], n_fires=[1, 2], n_firefighters=[1, 2], degree=[None]),
+        "params": grid(n_points=[50, 100], n_fires=[1, 2, 3], n_firefighters=[1, 2, 3], degree=[None]),
         "group_by": ["T_max", "n_points"],
     },
     
@@ -119,7 +116,7 @@ EXPERIMENTS = {
         "model": ["CFG", "CF1", "CF2"],
         "graphs": ["delaunay"],
         "T_max": [4],
-        "seeds": SEEDS_SMALL,
+        "seeds": SEEDS,
         "variants": grid(relax=["defense"], defense=["aggregated"], other_constraints=[[]], preprocessing=[False, True]),
         "params": TABLE7_PARAMS,
         "group_by": ["degree", "preprocessing", "n_points"],
@@ -243,10 +240,20 @@ EXPERIMENTS = {
         "model": ["CVFG", "CVF1", "CVF2"],
         "graphs": ["delaunay"],
         "T_max": [5],
-        "seeds": SEEDS_SMALL,
+        "seeds": SEEDS,
         "variants": grid(relax=["none"], defense=["4.2"], other_constraints=[["4.4"]], preprocessing=[False, True]),
         "params": TABLE15_PARAMS,
         "group_by": ["degree", "preprocessing", "n_points"],
     },
+
+    "test_time": {
+        "model": ["CFG"],
+        "graphs": ["delaunay"],
+        "T_max": [0],
+        "seeds": [4],
+        "variants": [{}],
+        "params": grid(n_points=[100], n_fires=[1, 2, 3], n_firefighters=[1], degree=[None]),
+        "group_by": ["n_points", "n_fires", "n_firefighters"]
+    }
 
 }
