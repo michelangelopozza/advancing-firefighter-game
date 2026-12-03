@@ -57,7 +57,7 @@ TABLES = {
     ),
 
     "test_8": dict(
-        metrics=("time", "gap", "feas", "opt", "T_opt", "burn"),
+        metrics=("time", "gap", "feas", "opt"),
         headers={"budget_level": "$d$ for $B_d$"},
         highlight=False,
         blocks="graph", 
@@ -134,5 +134,12 @@ TABLES = {
         headers={"preprocessing": "Pre", "n_points": "Nodes"},
         blocks="model", 
         block_values=("CVFG", "CVF1", "CVF2")
+    ),
+
+    "test_time": dict(
+        metrics=("time", "gap", "opt", "T_opt", "burn"), 
+        highlight=False,
+        blocks="graph", 
+        block_values=("delaunay",)
     ),
 }
