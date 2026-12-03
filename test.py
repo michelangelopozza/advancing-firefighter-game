@@ -1,8 +1,10 @@
 import argparse
 import os
+
 from src.configurations import *
-from src.runner import run_test, perform_simple_graphic_test, run_experiment
-from src.tables import summarize, save_table, format_config_changes, format_tmax
+from src.runner import run_experiment
+from src.tables import summarize, save_table
+from src.tables_configuration import TABLES
 
 """
     Implementation of the paper   
@@ -11,63 +13,6 @@ from src.tables import summarize, save_table, format_config_changes, format_tmax
 
 PLOT_PATH = "figures"
 RESULTS_PATH = "results"
-
-TABLES = {
-    "test_1": dict(
-        metrics=("time", "gap", "opt", "T_opt", "burn"), 
-        highlight=False,
-        blocks="graph", 
-        block_values=("gabriel", "delaunay")
-    ),
-        
-    "test_2": dict(
-        metrics=("T", "time", "gap", "opt"), 
-        highlight=False,
-        formatters={"T_max": format_tmax},
-        blocks="graph", 
-        block_values=("gabriel", "delaunay")
-    ),
-    
-    "test_3": dict(
-        metrics=("time", "gap", "opt"),
-        highlight=True,
-        blocks="graph", 
-        block_values=("gabriel", "delaunay")
-    ),
-    
-    "test_4": dict(
-        metrics=("time", "gap", "opt"),
-        highlight=True,
-        formatters={"other_constraints": format_config_changes},
-        blocks="graph", 
-        block_values=("gabriel", "delaunay")
-    ),
-    
-    "test_5": dict(
-        metrics=("time", "gap", "opt"),
-        highlight=True,
-        headers={"other_constraints": "Valid"},
-        blocks="graph", 
-        block_values=("gabriel", "delaunay")    
-    ),
-    
-    "test_6": dict(
-        metrics=("time", "gap", "opt"),
-        highlight=True,
-        headers={"other_constraints": "Valid"},
-        blocks="graph", 
-        block_values=("gabriel", "delaunay")    
-    ),
-    
-    "test_7": dict(
-        metrics=("time", "gap", "opt", "T_opt", "burn"),
-        highlight=False,
-        headers={"preprocessing": "Pre", "n_points": "Nodes"},
-        blocks="model", 
-        block_values=("CFG", "CF1", "CF2")
-    ),
-}
-
 
 def run(name, time_limit, save_path):
     exp = EXPERIMENTS[name]
@@ -97,8 +42,8 @@ def run(name, time_limit, save_path):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--test", default="all")
-    parser.add_argument("--limit", default=1800)
+    parser.add_argument("--test", type=str, default="all")
+    parser.add_argument("--limit", type=float, default=1800)
     args = parser.parse_args()
 
     if args.test == "all":
