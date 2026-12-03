@@ -1,7 +1,7 @@
 import networkx as nx
 from src.graph_generation import getPoints, GabrielGraph, DelaunayGraph
 import src.utils as utils
-import src.models_new as models
+import src.models as models
 from src.converter import CONVERTERS
 import gurobipy as gp
 from gurobipy import GRB
@@ -44,13 +44,15 @@ class FirefighterGame:
         self.F = utils.getF(self.G, self.n_fires)
         self.dist_F = nx.multi_source_dijkstra_path_length(self.G, self.F)
         if self.B is not None:
-            self.c, self.v = utils.get_cost_value(self.V, self.F, self.seed)
+            self.c, self.v = utils.get_cost_value(self.V, self.F, self.seed + 394)
 
     def densify(self, target_degree):
-        self.G = utils.add_density_graph(self.G, self.points, target_degree)
+        self.G = utils.add_density_graph(self.G, self.points, target_degree, self.seed)
         self._update_structure()
 
     def get_T_opt(self):
+        if not self.burn:
+            return float("nan")
         # last time instant when a node catch fire
         last_fire = max(self.burn.values())
         # find all the defense nodes in which there are neighbors that are burning
