@@ -230,10 +230,19 @@ def CF2(game, T, relax="none", alpha=0.7, beta=0.5, preprocessing=True, defense=
 
     m = gp.Model("CF2")
 
+    vtype_x = GRB.BINARY
+    vtype_d = GRB.BINARY
+
+    # relax none or one of the variables
+    if relax == "defense":
+        vtype_d = GRB.CONTINUOUS
+    elif relax == "fires":
+        vtype_x = GRB.CONTINUOUS
+
     # x_ij^t is 1 if the fire spreads from vertex i to j at time t
     x = m.addVars(((i, j, t) for i in V for j in N[i] for t in range(1, T+1)), 
-    vtype=GRB.BINARY, name="x")
-    d = m.addVars(V, range(T+1), vtype=GRB.BINARY, name="d")
+    lb=0, ub=1, vtype=vtype_x, name="x")
+    d = m.addVars(V, range(T+1), lb=0, ub=1, vtype=vtype_d, name="d")
 
     m.addConstrs(
         (d[i, t-1] <= d[i, t] for i in V for t in range(1, T+1)),
