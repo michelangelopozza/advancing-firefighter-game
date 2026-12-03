@@ -16,14 +16,14 @@ METRICS = {
     "opt":   ("optimal", "sum", "Opt", "max"),
     "T_opt": ("T_opt", "mean", "$T^{opt}$", None),
     "burn":  ("n_burned", "mean", "\\#Burn", None),
-    "burn_pct": ("burn_pct", "mean", "Burn (\\%)", None),
+    "p_burn": ("p_burn", "mean", "Burn (\\%)", None),
 }
 
 # headers for each experiment
 HEADERS = {"n_points": "Nodes", "n_fires": "Fires", "n_firefighters": "Firefighters",
            "T_max": "$T^{max}$", "relax": "Relax", "preprocessing": "Preprocessing",
            "defense": "Defense", "other_constraints": "Changes", "variant": "Variant",
-           "degree": "Degree"}
+           "degree": "Degree", "budget_level": "budget level", "monotone": "Monotone"}
 
 def constraint_name_str(name):
     if name.endswith("_alpha"):
@@ -77,11 +77,8 @@ def format_tmax(value):
     return f"$T^{{max}}_{{{value}}}$"
 
 
-def format_tmax_cv(value):
-    return f"$T^{{max}}_{{c,{value}}}$"
-
-
-FORMATTERS = {"preprocessing": format_boolean, "defense": format_constraint, "other_constraints": format_more_constraints}
+FORMATTERS = {"preprocessing": format_boolean, "defense": format_constraint, "other_constraints": format_more_constraints,
+                "monotone": format_more_constraints}
 
 # summarize the results by grouping the metrics
 def summarize(df, group_by, metrics=("time", "gap", "opt", "T_opt", "burn"), blocks="graph"):
@@ -147,6 +144,19 @@ def to_latex(
         resume_table[key] = row
 
     configs = list(table[group_by].drop_duplicates().itertuples(index=False, name=None))
+
+    # calculate the order based on the group_by order
+    rank = []
+    for j in range(k):
+        order = {}
+        for config in configs:
+            order.setdefault(config[j], len(order))
+        rank.append(order)
+        
+    # e.g: rank will be
+    # [{5.3: 0, 6.0: 1, 7.0: 2}, {False: 0, True: 1}, {10: 0, 20: 1, 30: 2}]
+    # we want (5.3, False, 10) = (0, 0, 0), then (5.3, False, 20) = (0, 0, 1) and so on
+    configs.sort(key=lambda config: tuple(rank[j][config[j]] for j in range(k)))
 
     # Find best metrics
     best = {}
@@ -232,7 +242,7 @@ def to_latex(
                 text = format_decimal_number(value, key)
 
                 # highlight the best results
-                if (key, b) in best and not pd.isna(value):
+                if (key, b) in best and not pd.isna(value) and np.isclose(value, best[(key, b)]):
                     text = f"\\textbf{{{text}}}"
 
                 # save numerical values of the metrics
