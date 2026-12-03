@@ -43,7 +43,7 @@ def run(name, time_limit, save_path):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--test", type=str, default="all")
-    parser.add_argument("--limit", type=float, default=1800)
+    parser.add_argument("--limit", type=float, default=180)
     args = parser.parse_args()
 
     if args.test == "all":
