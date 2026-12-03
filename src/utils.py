@@ -306,13 +306,14 @@ def append_to_csv(info, path):
 def from_csv_to_pdf(path_src, path_dst):
     convert(path_src, path_dst)
 
-def preprocessing_b(G, V, F, T, b):
+def preprocessing_b(game, T, b):
     """
         Take the dict of distances between all the nodes in G and the ones in the set F
         For each node assign b[i, t].ub=0 for t<min_{j in F}(dist(i,j), T+1)
         T+1 because time goes from 0 to T
     """
-    distances = dict(nx.multi_source_dijkstra_path_length(G, F))
+    distances = game.dist_F
+    V = game.V
     for i in V:
         for t in range(min(distances[i], T + 1)):
             b[i, t].ub = 0
@@ -573,12 +574,12 @@ def get_T_max_CVFG(V, F, d, c, B):
     Tmax_c2 = math.ceil(sum(c[i]/B for i in V))
     Tmax_c3 = math.ceil(sum(c[i]/(B+min(c[j] for j in set(V)-set(F))) for i in V))
     Tmax_c4 = math.ceil((n-f)/(r+1))
-    Tmax_c5 = math.ceil(get_largest_t)
+    Tmax_c5 = math.ceil(get_largest_t(c, B, len(V), f))
 
     return [Tmax_c0, Tmax_c1, Tmax_c2, Tmax_c3, Tmax_c4, Tmax_c5]
 
-def add_density_graph(G, points, target_degree):
-    rng = np.random.default_rng()
+def add_density_graph(G, points, target_degree, seed):
+    rng = np.random.default_rng(seed)
 
     n = G.number_of_nodes()
     target_edges = round(target_degree*n/2)        # grado medio = 2|E|/n
