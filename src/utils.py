@@ -74,15 +74,20 @@ def get_T_max(n, f, d):
 
     return [Tmax_0, Tmax_1, Tmax_2, Tmax_3, Tmax_4]
 
-def graph_animation(file_name, points, G, V, F, T, b, d):
+def graph_animation(game, file_name):
+
+    G = game.G.copy()
+    T_end = game.get_T_opt()
 
     fig, ax = plt.subplots(figsize=(8,8))
 
+    update = update_graph_frame if game.B is None else update_graph_frame_value_function
+
     anim = animation.FuncAnimation(
         fig, 
-        update_graph_frame, 
-        fargs=(ax, points, G, V, F, b, d),
-        frames = 2*(T+1), interval = 1000) 
+        update, 
+        fargs=(ax, game, G),
+        frames = (2*T_end)+1, interval = 1000) 
     anim.save(file_name, writer="pillow", fps=1) 
 
     plt.close(fig)
@@ -147,27 +152,23 @@ def plot_graph(ax, G, points, title):
             color='black'
         )
 
-def update_graph_frame(frame, ax, points, G, V, F, b, d):
-        
+def update_graph_frame(frame, ax, game, G):
+    
     if frame == 0:
-        burnNodes(G, F)
-        plot_graph(ax, G, points, "t0")
+        burnNodes(G, game.F)
+        title = "t0"
     elif frame % 2 != 0:
         t = round((frame+1)/2)
-        D = []
-        for i in V:
-            if round(d[i, t].X) == 1:
-                D.append(i)
+        D = [i for i,t_star in game.defense.items() if t==t_star and G.nodes[i]["status"] != Status.BURNING]
         setDefenders(G, D)
-        plot_graph(ax, G, points, f"t={t}: set defenders")
+        title = f"t={t}: set defenders"
     else:
         t = round(frame/2)
-        F_prime = []
-        for i in V:
-            if round(b[i, t].X) == 1:
-                F_prime.append(i)
+        F_prime = [i for i,t_star in game.burn.items() if t==t_star]
         burnNodes(G, F_prime)
-        plot_graph(ax, G, points, f"t={t}: burning nodes")
+        title = f"t={t}: burning nodes"
+
+    plot_graph(ax, G, game.points, title)
 
 def preprocessing_b(game, T, b):
     """
@@ -182,8 +183,6 @@ def preprocessing_b(game, T, b):
             b[i, t].ub = 0
     return b
 
-
-########
 def preprocessing_CFG(game, T, b):
     """
         Take the dict of distances between all the nodes in G and the ones in the set F
@@ -242,44 +241,24 @@ def get_cost_value(V, F, seed):
 def get_defense_budget(n_firefighters):
     return 25*(n_firefighters+1)/2
 
-def graph_animation_value_function(file_name, points, G, V, F, T, b, d, s, c, v):
-
-    fig, ax = plt.subplots(figsize=(8,8))
-
-    anim = animation.FuncAnimation(
-        fig, 
-        update_graph_frame_value_function, 
-        fargs=(ax, points, G, V, F, b, d, s, c, v),
-        frames = 2*(T+1), interval = 1000) 
-    anim.save(file_name, writer="pillow", fps=1) 
-
-    plt.close(fig)
-
-def update_graph_frame_value_function(frame, ax, points, G, V, F, b, d, s, c, v):
-
+def update_graph_frame_value_function(frame, ax, game, G):
     if frame == 0:
-        burnNodes(G, F)
-        s_0 = {i: s[i, 0].X for i in V}
-        plot_graph_value_function(ax, G, points, c, v, s_0, "t0")
+        t = 0
+        burnNodes(G, game.F)
+        title = "t=0"
     elif frame % 2 != 0:
         t = round((frame+1)/2)
-        D = []
-        for i in V:
-            if round(d[i, t].X) == 1 and G.nodes[i]["status"] != Status.BURNING:
-                D.append(i)
+        D = [i for i, t_star in game.defense.items() if t_star == t and G.nodes[i]["status"] != Status.BURNING]
         setDefenders(G, D)
-        s_t = {i: s[i, t].X for i in V}
-        plot_graph_value_function(ax, G, points, c, v, s_t, f"t={t}: set defenders")
+        title = f"t={t}: set defenders"
     else:
         t = round(frame/2)
-        F_prime = []
-        for i in V:
-            if round(b[i, t].X) == 1:
-                F_prime.append(i)
+        F_prime = [i for i, t_star in game.burn.items() if t_star == t]
         burnNodes(G, F_prime)
-        s_t = {i: s[i, t].X for i in V}
-        plot_graph_value_function(ax, G, points, c, v, s_t, f"t={t}: burning nodes")
+        title = f"t={t}: burning nodes"
 
+    s_t = {i: game.spent.get((i, t), 0.0) for i in game.V}
+    plot_graph_value_function(ax, G, game.points, game.c, game.v, s_t, title)
 
 def plot_graph_value_function(ax, G, points, c, v, s, title):
 
