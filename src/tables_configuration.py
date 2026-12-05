@@ -135,11 +135,4 @@ TABLES = {
         blocks="model", 
         block_values=("CVFG", "CVF1", "CVF2")
     ),
-
-    "test_time": dict(
-        metrics=("time", "gap", "opt", "T_opt", "burn"), 
-        highlight=False,
-        blocks="graph", 
-        block_values=("delaunay",)
-    ),
 }
