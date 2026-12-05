@@ -3,7 +3,7 @@ from gurobipy import GRB
 import src.utils as utils	
 import math
 
-def CFG(game, T, relax="none", alpha=0.7, preprocessing=False, defense="3.1f", other_constraints=["3.1e"]):
+def CFG(game, T, relax="none", alpha=0.1, preprocessing=False, defense="3.1f", other_constraints=["3.1e"]):
 
     assert 0 <= alpha <= 1, "alpha must be in [0,1]"
     assert relax == "defense" or relax == "fires" or relax == "none", "relax must be equal to defense, fires or none"
@@ -95,7 +95,7 @@ def CFG(game, T, relax="none", alpha=0.7, preprocessing=False, defense="3.1f", o
     return m, b, d
 
 
-def CF1(game, T, relax="none", alpha=0.7, preprocessing=True, defense="3.5b", other_constraints=[]):
+def CF1(game, T, relax="none", alpha=0.1, preprocessing=False, defense="3.5b", other_constraints=[]):
 
     assert 0 <= alpha <= 1, "alpha must be in [0,1]"
     assert relax == "defense" or relax == "fires" or relax == "none", "relax must be equal to defense, fires or none"
@@ -215,7 +215,7 @@ def CF1(game, T, relax="none", alpha=0.7, preprocessing=True, defense="3.5b", ot
     return m, b_hat, d_hat
 
 
-def CF2(game, T, relax="none", alpha=0.7, beta=0.5, preprocessing=True, defense="3.1f", other_constraints=[]):
+def CF2(game, T, relax="none", alpha=0.1, beta=0.5, preprocessing=False, defense="3.1f", other_constraints=[]):
 
     assert 0 <= alpha <= 1, "alpha must be in [0,1]"
     assert 0 <= beta <= 1, "beta must be in [0,1]"
@@ -290,7 +290,7 @@ def CF2(game, T, relax="none", alpha=0.7, beta=0.5, preprocessing=True, defense=
 
     # 3.11d -> no spontaneous ignition constraint
     for i in (set(V)-set(F)):
-        for j in utils.get_N(i, game.G):
+        for j in N[i]:
             x[i, j, 1].ub = 0
 
     # 3.11e -> no spontaneous ignition constraint
@@ -329,7 +329,7 @@ def CF2(game, T, relax="none", alpha=0.7, beta=0.5, preprocessing=True, defense=
 
 
     # 3.11a -> minimize the number of vertices the fire spreads to
-    m.setObjective(gp.quicksum(gp.quicksum(gp.quicksum(x[i, j, t] for t in range(1, T+1)) for j in utils.get_N(i, game.G)) for i in V), GRB.MINIMIZE)
+    m.setObjective(gp.quicksum(gp.quicksum(gp.quicksum(x[i, j, t] for t in range(1, T+1)) for j in N[i]) for i in V), GRB.MINIMIZE)
 
     return m, x, d
 
