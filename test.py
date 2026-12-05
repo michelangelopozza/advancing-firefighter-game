@@ -1,8 +1,8 @@
 import argparse
 import os
 
-from src.configurations import EXPERIMENTS_TEST
-from src.run import run_experiment
+from src.configurations import EXPERIMENTS_TEST, GRAPHIC_EXPERIMENTS
+from src.run import run_experiment, run_graphic_test, generate_sample_graph
 from src.tables import summarize, save_table
 from src.tables_configuration import TABLES
 
@@ -15,7 +15,7 @@ PLOT_PATH = "figures/test"
 RESULTS_PATH = "results/test"
 
 def run(name, time_limit, save_path):
-    exp = EXPERIMENTS[name]
+    exp = EXPERIMENTS_TEST[name]
     settings = TABLES[name]
     group_rule = exp["group_by"]
 
@@ -41,10 +41,23 @@ def run(name, time_limit, save_path):
 
 
 if __name__ == "__main__":
+
+    os.makedirs(RESULTS_PATH, exist_ok=True)
+    os.makedirs(PLOT_PATH, exist_ok=True)
+
+    generate_sample_graph("gabriel", PLOT_PATH)
+    generate_sample_graph("delaunay", PLOT_PATH)
+
     parser = argparse.ArgumentParser()
     parser.add_argument("--test", type=str, default="all")
     parser.add_argument("--limit", type=int, default=200)
+    parser.add_argument("--graphic", action="store_false")
     args = parser.parse_args()
+
+    if args.graphic:
+        for name, exp in GRAPHIC_EXPERIMENTS.items():
+            print(f"Animations for {name}...")
+            run_graphic_test(name, exp, out_dir=PLOT_PATH)
 
     if args.test == "all":
         names = list(TABLES) 
