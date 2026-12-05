@@ -1,0 +1,10 @@
+graph,time,status,optimal,feasible,gap,obj,T_opt,n_burned,vars,constraints,n_points,n_fires,n_firefighters,degree,model,seed,T_max,T,p_burn,relax,defense,other_constraints,variant
+delaunay,0.015770912170410156,2,1,1,0.0,7.0,3,7,120,335,10,1,1,5.3,CFG,57,4,5,70.0,defense,3.2,3.1e_alpha,"{'relax': 'defense', 'defense': '3.2', 'other_constraints': ['3.1e_alpha']}"
+delaunay,0.005501985549926758,2,1,1,0.0,7.0,3,7,120,325,10,1,1,5.3,CFG,4,4,5,70.0,defense,3.2,3.1e_alpha,"{'relax': 'defense', 'defense': '3.2', 'other_constraints': ['3.1e_alpha']}"
+delaunay,0.008639812469482422,2,1,1,0.0,6.0,4,6,120,325,10,1,1,5.3,CFG,322,4,5,60.0,defense,3.2,3.1e_alpha,"{'relax': 'defense', 'defense': '3.2', 'other_constraints': ['3.1e_alpha']}"
+delaunay,0.06333684921264648,2,1,1,0.0,11.0,4,11,440,1410,20,1,1,5.3,CFG,57,4,10,55.0,defense,3.2,3.1e_alpha,"{'relax': 'defense', 'defense': '3.2', 'other_constraints': ['3.1e_alpha']}"
+delaunay,0.09134912490844727,2,1,1,0.0,12.0,5,12,440,1410,20,1,1,5.3,CFG,4,4,10,60.0,defense,3.2,3.1e_alpha,"{'relax': 'defense', 'defense': '3.2', 'other_constraints': ['3.1e_alpha']}"
+delaunay,0.08630013465881348,2,1,1,0.0,14.0,5,14,440,1410,20,1,1,5.3,CFG,322,4,10,70.0,defense,3.2,3.1e_alpha,"{'relax': 'defense', 'defense': '3.2', 'other_constraints': ['3.1e_alpha']}"
+delaunay,0.3220031261444092,2,1,1,0.0,16.0,6,16,960,3285,30,1,1,5.3,CFG,57,4,15,53.333333333333336,defense,3.2,3.1e_alpha,"{'relax': 'defense', 'defense': '3.2', 'other_constraints': ['3.1e_alpha']}"
+delaunay,0.46237993240356445,2,1,1,0.0,21.0,5,21,960,3255,30,1,1,5.3,CFG,4,4,15,70.0,defense,3.2,3.1e_alpha,"{'relax': 'defense', 'defense': '3.2', 'other_constraints': ['3.1e_alpha']}"
+delaunay,0.6494700908660889,2,1,1,0.0,14.0,5,14,960,3285,30,1,1,5.3,CFG,322,4,15,46.666666666666664,defense,3.2,3.1e_alpha,"{'relax': 'defense', 'defense': '3.2', 'other_constraints': ['3.1e_alpha']}"

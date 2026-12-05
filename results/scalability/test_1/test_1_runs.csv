@@ -1,0 +1,2 @@
+graph,time,status,optimal,feasible,gap,obj,T_opt,n_burned,vars,constraints,n_points,n_fires,n_firefighters,degree,model,seed,T_max,T,p_burn,variant
+gabriel,0.2796480655670166,2,1,1,0.0,7.0,4,7,5100,15850,50,1,1,5.3,CFG,57,0,50,14.0,{}
