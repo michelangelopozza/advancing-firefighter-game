@@ -266,3 +266,23 @@ EXPERIMENTS_TEST = {
     },
 
 }
+
+GRAPHIC_EXPERIMENTS = {
+    "test_1": {
+        "model": ["CFG", "CF1", "CF2"],
+        "graphs": ["gabriel", "delaunay"],
+        "T_max": [4],
+        "seeds": [27],
+        "variants": [{}],
+        "params": grid(n_points=[10], n_fires=[1], n_firefighters=[1], degree=[None])
+    },
+
+    "test_2": {
+        "model": ["CVFG", "CVF1", "CVF2"],
+        "graphs": ["gabriel", "delaunay"],
+        "T_max": [5],
+        "seeds": [27],
+        "variants": [{"monotone": ["4.5"]}],
+        "params": grid(n_points=[10], n_fires=[1], budget_level=[1], degree=[None])
+    },
+}
