@@ -1,8 +1,8 @@
 import argparse
 import os
 
-from src.configurations import EXPERIMENTS_TEST
-from src.runner import run_experiment
+from src.configurations import EXPERIMENTS_SCALABILITY, SCALABILITY_GRAPHS
+from src.run import run_experiment, plot_metric
 from src.tables import summarize, save_table
 from src.tables_configuration import TABLES
 
@@ -11,11 +11,11 @@ from src.tables_configuration import TABLES
     "Advancing firefighter games: novel integer programming formulations and the cost-value model" 
 """
 
-PLOT_PATH = "figures"
+PLOT_PATH = "figures/scalability"
 RESULTS_PATH = "results/scalability"
 
 def run(name, time_limit, save_path):
-    exp = EXPERIMENTS_TEST[name]
+    exp = EXPERIMENTS_SCALABILITY[name]
     settings = TABLES[name]
     group_rule = exp["group_by"]
 
@@ -43,7 +43,7 @@ def run(name, time_limit, save_path):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--test", type=str, default="all")
-    parser.add_argument("--limit", type=int, default=200)
+    parser.add_argument("--limit", type=int, default=300)
     args = parser.parse_args()
 
     if args.test == "all":
@@ -59,3 +59,15 @@ if __name__ == "__main__":
         results_path_exp = f"{RESULTS_PATH}/{name}"
         os.makedirs(results_path_exp, exist_ok=True)
         run(name, args.limit, results_path_exp)
+
+
+    results = {}
+    for name, exp in SCALABILITY_GRAPHS.items():
+        out_dir = f"{PLOT_PATH}/{name}"
+        os.makedirs(out_dir, exist_ok=True)
+        results[name] = run_experiment(name, exp, out_dir=out_dir, time_limit=3600)
+
+    plot_metric(results, "time", "mean solution time [s]", f"{PLOT_PATH}/time.png", log=True)
+    plot_metric(results, "vars", "number of variables", f"{PLOT_PATH}/vars.png", log=True)
+    plot_metric(results, "constraints", "number of constraints", f"{PLOT_PATH}/constrs.png", log=True)
+    
