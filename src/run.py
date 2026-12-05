@@ -54,6 +54,8 @@ def run_single(game, model_name, T, variant, time_limit=300):
         "obj": m.ObjVal if m.SolCount > 0 else float("nan"),
         "T_opt": game.get_T_opt(),
         "n_burned": len(game.burn) if m.SolCount > 0 else float("nan"),
+        "vars": m.NumVars,
+        "constraints":  m.NumConstrs
     }
 
 
@@ -132,3 +134,28 @@ def generate_sample_graph(graph_type, plot_dir):
     ax = utils.plot_graph(ax, game.G, game.points, f"{graph_type} graph")
     file_name = f"{plot_dir}/{graph_type}.png"
     fig.savefig(file_name)
+
+LABELS = {
+    "model_1": "CF base (Develin & Hartke)",
+    "model_2": "Ramos et al. (2020)",
+    "model_3": "CFG best (2026)",
+}
+
+
+def plot_metric(results, column, ylabel, path, log=False):
+    fig, ax = plt.subplots(figsize=(8, 5))
+
+    for name, df in results.items():
+        data = df.groupby("n_points")[column].mean()
+        ax.plot(data.index, data.values, marker="o", label=LABELS.get(name, name))
+    if log:
+        ax.set_yscale("log")
+
+    ax.set_xticks(sorted(next(iter(results.values()))["n_points"].unique()))
+    ax.set_xlabel("number of nodes")
+    ax.set_ylabel(ylabel)
+    ax.grid(True, alpha=0.3)
+    ax.legend(frameon=False)
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
