@@ -42,7 +42,7 @@ def variant_columns(variant):
     return columns
 
 # solve the game and return in output the values
-def run_single(game, model_name, T, variant, time_limit):
+def run_single(game, model_name, T, variant, time_limit=300):
     m = game.solve(model_name, T, time_limit=time_limit, **variant)
     return {
         "graph": game.graph_type,
@@ -100,3 +100,35 @@ def run_experiment(name, exp, out_dir="results", time_limit=300):
         pd.DataFrame(rows).to_csv(f"{out_dir}/{name}_runs.csv", index=False)
 
     return pd.DataFrame(rows)
+
+def run_graphic_test(name, exp, out_dir="figures"):
+    models = exp["model"] 
+    graphs = exp["graphs"]
+    
+    combinations = list(product(models, exp["T_max"], exp["variants"], exp["params"], exp["seeds"], graphs))
+
+    for model, T_type, variant, params, seed, graph in tqdm(combinations):
+        game = make_game(params, seed, graph)
+        degree = params["degree"]
+        
+        # denser graphs
+        if degree is not None:
+            game.densify(degree)
+
+        T = compute_T(game, params, T_type)      
+        run_single(game, model, T, variant)
+
+        plot_dir = f"{out_dir}/{model}"
+        os.makedirs(plot_dir, exist_ok=True)
+        file_name = f"{plot_dir}/{graph}.gif"
+
+        utils.graph_animation(game, file_name)
+
+def generate_sample_graph(graph_type, plot_dir):
+    game = FirefighterGame(graph_type=graph_type)
+    os.makedirs(plot_dir, exist_ok=True)
+
+    fig, ax = plt.subplots(figsize=(8,8))
+    ax = utils.plot_graph(ax, game.G, game.points, f"{graph_type} graph")
+    file_name = f"{plot_dir}/{graph_type}.png"
+    fig.savefig(file_name)
