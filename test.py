@@ -1,8 +1,8 @@
 import argparse
 import os
 
-from src.configurations import *
-from src.runner import run_experiment
+from src.configurations import EXPERIMENTS_TEST
+from src.run import run_experiment
 from src.tables import summarize, save_table
 from src.tables_configuration import TABLES
 
@@ -11,8 +11,8 @@ from src.tables_configuration import TABLES
     "Advancing firefighter games: novel integer programming formulations and the cost-value model" 
 """
 
-PLOT_PATH = "figures"
-RESULTS_PATH = "results"
+PLOT_PATH = "figures/test"
+RESULTS_PATH = "results/test"
 
 def run(name, time_limit, save_path):
     exp = EXPERIMENTS[name]
@@ -43,7 +43,7 @@ def run(name, time_limit, save_path):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--test", type=str, default="all")
-    parser.add_argument("--limit", type=float, default=180)
+    parser.add_argument("--limit", type=int, default=200)
     args = parser.parse_args()
 
     if args.test == "all":
