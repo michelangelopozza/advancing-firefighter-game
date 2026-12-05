@@ -1,16 +1,15 @@
 import numpy as np
 import networkx as nx
+import csv, os
+import math
+from dataclasses import dataclass
+
 import matplotlib.animation as animation
 import matplotlib.pyplot as plt
 import matplotlib.cm as cm
+
 from src.graph_generation import getPoints, DelaunayGraph, GabrielGraph
 from src.graph_status import Status
-import gurobipy as gp
-from gurobipy import GRB	
-import csv, os
-from csv2pdf import convert
-import math
-from dataclasses import dataclass
 
 @dataclass
 class Val:
@@ -38,9 +37,6 @@ def getF(G, f):
     
     return sorted_nodes[:f]
 
-def get_N(i, G):
-    return [j for j in G.neighbors(i)]
-
 def get_N_set(B, G):
     neighbors = set()
     for i in B:
@@ -64,45 +60,6 @@ def setDefenders(G, D):
         G.nodes[i]["status"] = Status.DEFENDED
         
     return G
-
-def get_T_opt(b, V, T):
-    for t in range(T + 1):
-        finished = True
-        for i in V:
-            if (round(b[i, t].X) == 1) != (round(b[i, T].X) == 1):
-                finished = False   
-        if finished:
-            return t
-    return T
-
-def get_T_opt_CF1(b_hat, V, T):
-    for t in range(T + 1):
-        finished = True
-        for i in V:
-            # if you find a time instant t where a vertex is starting burning -> NOT FINISHED
-            if round(b_hat[i, t].X) == 1:
-                finished = False   
-        if finished:
-            return t-1
-    return T
-
-def get_T_opt_CF2(x):
-    last_t = 0
-    for (i, j, t), var in x.items():
-        if round(var.X) == 1:
-            last_t = max(last_t, t)
-    return last_t
-
-def extract_b_from_x_CF2(x, V, T, F):
-    b = {(i, t): Val(0.0) for i in V for t in range(T + 1)}
-    for i in F:
-        for t in range(T+1):
-            b[i, t].X = 1.0   
-    for (i, j, t), var in x.items():
-        if round(var.X) == 1:
-            for r in range(t, T + 1):
-                b[j, r].X = 1.0
-    return b
 
 def get_T_max(n, f, d):
     """
@@ -212,100 +169,6 @@ def update_graph_frame(frame, ax, points, G, V, F, b, d):
         burnNodes(G, F_prime)
         plot_graph(ax, G, points, f"t={t}: burning nodes")
 
-def calculate_burned_nodes(b, V, T):
-    sum = 0
-    for i in V:
-        if round(b[i, T].X)==1:
-            sum += 1
-    
-    return sum
-
-def results_single_graph_vocabulary(G, V, T, m, b, type_graph): # type_graph: Gabriel or Delaunay
-    if m.SolCount > 0:
-        T_opt=get_T_opt(b, V, T)
-        return {
-            f"{type_graph}_Time": m.Runtime,
-            f"{type_graph}_Gap": 100*m.MIPGAP,
-            f"{type_graph}_Opt": int(m.Status==GRB.OPTIMAL),
-            f"{type_graph}_T_opt": T_opt,
-            f"{type_graph}_Burn": calculate_burned_nodes(b, V, T_opt)
-        }
-    else:
-        return {
-            f"{type_graph}_Time": m.Runtime,
-            f"{type_graph}_Gap": np.nan,
-            f"{type_graph}_Opt": 0,
-            f"{type_graph}_T_opt": np.nan,
-            f"{type_graph}_Burn": np.nan,
-        }
-
-def results_single_graph_vocabulary_other_tests(G, m, type_graph): # type_graph: Gabriel or Delaunay
-    return {
-        f"{type_graph}_Time": m.Runtime,
-        f"{type_graph}_Gap": 100*m.MIPGAP,
-        f"{type_graph}_Opt": int(m.Status==GRB.OPTIMAL)
-    }
-
-def compute_mean_graph_vocabulary(info, N_test, type_graph):
-    sums = {key:0.0 for key in info[0]}
-    # check not nan
-    for i in range(N_test):
-        for key in info[0]:
-            sums[key] += info[i][key]
-
-    for key in sums:
-        if key != f"{type_graph}_Opt" and key != "{type_graph}_Feas":
-            sums[key] = sums[key]/N_test
-
-    return sums
-
-def test_information_vocabulary(nodes, n_fires, n_firefighters, info_G, info_D):
-    general_info = {
-        "Nodes": nodes,
-        "Fires": n_fires,
-        "Firefighters": n_firefighters
-    }
-
-    return general_info | info_G | info_D
-
-def test_2_information_vocabulary(n_T_max, nodes, T_value, info_G, info_D):
-    general_info = {
-        "T_max_type": n_T_max,
-        "T": T_value,
-    }
-
-    return general_info | info_G | info_D
-
-def test_3_information_vocabulary(relaxation, info_G, info_D):
-    general_info = {
-        "Relaxation": relaxation
-    }
-
-    return general_info | info_G | info_D
-
-def test_4_information_vocabulary(preproccesing, defense, other_constraints, info_G, info_D):
-    general_info = {
-        "Preprocessing": preproccesing,
-        "Defense": defense,
-        "Other": ", ".join(other_constraints)
-    }
-
-    return general_info | info_G | info_D
-
-def append_to_csv(info, path):
-    info["Gabriel_Time"] = format(info["Gabriel_Time"], ".4f")
-    info["Delaunay_Time"] = format(info["Delaunay_Time"], ".4f")
-    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-    write_header = not os.path.exists(path) or os.path.getsize(path) == 0
-    with open(path, "a", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(info.keys()))
-        if write_header:
-            w.writeheader()
-        w.writerow(info)
-
-def from_csv_to_pdf(path_src, path_dst):
-    convert(path_src, path_dst)
-
 def preprocessing_b(game, T, b):
     """
         Take the dict of distances between all the nodes in G and the ones in the set F
@@ -358,34 +221,6 @@ def preprocessing_CF2(game, T, x):
     distances = game.dist_F
     for i in V:
         for j in N[i]:
-            for t in range(2, min(distances[i]+1, T+1)):
-                x[i, j, t].ub = 0
-            for t in range(2, min(distances[i], T+1)):
-                x[j, i, t].ub = 0
-    return x
-
-##########
-
-def preprocessing_x(G, V, F, T, x):
-    for i in F:
-        for k in get_N(i, G):
-            x[k, i, 1].ub = 0
-
-    for i in (set(V)-set(F)):
-        for j in get_N(i, G):
-            x[i, j, 1].ub = 0
-        for k in (set(get_N(i, G))-set(F)):
-            x[k, i, 1].ub = 0
-
-    for i in F:
-        for k in get_N(i, G):
-            for t in range(2, T+1):
-                x[k, i, t].ub = 0
-                x[i, k, t].ub = 0
-
-    distances = dict(nx.multi_source_dijkstra_path_length(G, F))
-    for i in V:
-        for j in get_N(i, G):
             for t in range(2, min(distances[i]+1, T+1)):
                 x[i, j, t].ub = 0
             for t in range(2, min(distances[i], T+1)):
@@ -605,10 +440,3 @@ def add_density_graph(G, points, target_degree, seed):
     G_dense = G.copy()
     G_dense.add_edges_from(missing_edges[k] for k in chosen)
     return G_dense
-
-def solution_existance(m):
-    if m.SolCount == 0:
-        return False
-    
-    return True
-
