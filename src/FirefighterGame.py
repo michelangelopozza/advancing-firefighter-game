@@ -58,7 +58,7 @@ class FirefighterGame:
         # find all the defense nodes in which there are neighbors that are burning
         last_defense = []
         for i, t in self.defense.items():
-            neighboors_of_defense_node = [k in self.burn for k in self.N[i]] # True/False list
+            neighboors_of_defense_node = [k in self.burn for k in self.N[i]]
             if i not in self.burn and any(neighboors_of_defense_node):
                 last_defense.append(t)
         
