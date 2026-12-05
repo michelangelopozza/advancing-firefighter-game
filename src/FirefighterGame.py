@@ -9,7 +9,7 @@ from gurobipy import GRB
 class FirefighterGame:
     def __init__(
         self, 
-        n_points: int, 
+        n_points: int=10, 
         seed: int=49, 
         n_fires: int=1, 
         n_firefighters: int=1, 
@@ -76,8 +76,11 @@ class FirefighterGame:
 
         self.burn = {}
         self.defense = {}
+        self.spent = {}
 
         if m.SolCount > 0:
             self.burn, self.defense = CONVERTERS[model_name](self, T, *variables)
-        
+            if self.B is not None:
+                s = variables[-1]
+                self.spent = {(i, t): var.X for (i, t), var in s.items()}
         return m
