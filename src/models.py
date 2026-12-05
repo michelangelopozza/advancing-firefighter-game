@@ -457,7 +457,7 @@ def CVFG(game, T, relax="none", alpha=0.1, preprocessing=False, defense="4.1e", 
 
     return m, b, d, s
 
-def CVF1(game, T,relax="none", alpha=0.1, preprocessing=False, defense="4.1e", other_constraints=[]):
+def CVF1(game, T,relax="none", alpha=0.1, preprocessing=False, defense="4.1e", monotone=["4.1c"], other_constraints=[]):
     
     V = game.V
     N = game.N
