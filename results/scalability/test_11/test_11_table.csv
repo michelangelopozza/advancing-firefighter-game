@@ -1,0 +1,7 @@
+graph,relax,time,gap,feas,opt
+gabriel,none,6.669201950232188,0.0,12,12
+delaunay,none,37.90138979752859,0.0,12,12
+gabriel,fires,7.174669027328491,0.0,12,12
+delaunay,fires,38.563413878281914,0.0,12,12
+gabriel,defense,6.889509717623393,0.0,12,12
+delaunay,defense,44.03893925746282,0.0,12,12
