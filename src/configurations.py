@@ -533,7 +533,7 @@ EXPERIMENTS_SCALABILITY = {
 
 }
 
-SCALABILITY_GRID = grid(n_points=[20, 50, 100, 150, 200], n_fires=[1], n_firefighters=[1], degree=[None])
+SCALABILITY_GRID = grid(n_points=[20, 50, 100, 150], n_fires=[1], n_firefighters=[1], degree=[None])
 
 SCALABILITY_GRAPHS = {
     "model_1": {

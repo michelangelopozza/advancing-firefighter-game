@@ -44,30 +44,32 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--test", type=str, default="all")
     parser.add_argument("--limit", type=int, default=300)
+    parser.add_argument("--graphic", action="store_true")
     args = parser.parse_args()
 
-    if args.test == "all":
-        names = list(TABLES) 
+    if not args.graphic:
+        if args.test == "all":
+            names = list(TABLES) 
+        else:
+            names = [args.test]
+        for name in names:
+            if name not in TABLES:
+                parser.error(f"Test '{name}' is not available. Use one of these: {', '.join(TABLES)}")
+
+        os.makedirs(RESULTS_PATH, exist_ok=True)
+        for name in names:
+            results_path_exp = f"{RESULTS_PATH}/{name}"
+            os.makedirs(results_path_exp, exist_ok=True)
+            run(name, args.limit, results_path_exp)
+
     else:
-        names = [args.test]
-    for name in names:
-        if name not in TABLES:
-            parser.error(f"Test '{name}' is not available. Use one of these: {', '.join(TABLES)}")
+        results = {}
+        for name, exp in SCALABILITY_GRAPHS.items():
+            out_dir = f"{PLOT_PATH}/{name}"
+            os.makedirs(out_dir, exist_ok=True)
+            results[name] = run_experiment(name, exp, out_dir=out_dir, time_limit=3600)
 
-    os.makedirs(RESULTS_PATH, exist_ok=True)
-    for name in names:
-        results_path_exp = f"{RESULTS_PATH}/{name}"
-        os.makedirs(results_path_exp, exist_ok=True)
-        run(name, args.limit, results_path_exp)
-
-
-    results = {}
-    for name, exp in SCALABILITY_GRAPHS.items():
-        out_dir = f"{PLOT_PATH}/{name}"
-        os.makedirs(out_dir, exist_ok=True)
-        results[name] = run_experiment(name, exp, out_dir=out_dir, time_limit=3600)
-
-    plot_metric(results, "time", "mean solution time [s]", f"{PLOT_PATH}/time.png", log=True)
-    plot_metric(results, "vars", "number of variables", f"{PLOT_PATH}/vars.png", log=True)
-    plot_metric(results, "constraints", "number of constraints", f"{PLOT_PATH}/constrs.png", log=True)
-    
+        plot_metric(results, "time", "mean solution time [s]", f"{PLOT_PATH}/time.png", log=True)
+        plot_metric(results, "vars", "number of variables", f"{PLOT_PATH}/vars.png", log=True)
+        plot_metric(results, "constraints", "number of constraints", f"{PLOT_PATH}/constrs.png", log=True)
+        
