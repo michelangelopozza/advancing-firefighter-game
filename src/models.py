@@ -450,7 +450,7 @@ def CVFG(game, T, relax="none", alpha=0.1, preprocessing=False, defense="4.1e", 
         b[i, 0].lb = 1
 
     if preprocessing:
-        b = utils.preprocessing_b(game, T, b)
+        b = utils.preprocessing_CFG(game, T, b)
 
     # 4.1a -> minimize the value of burning vertices
     m.setObjective(gp.quicksum(v[i]*b[i, T] for i in V), GRB.MINIMIZE)
