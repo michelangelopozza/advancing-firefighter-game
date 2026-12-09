@@ -14,20 +14,24 @@ from gurobipy import GRB
 from src.configurations import *
 
 def make_game(params, seed, graph):
+    # build the game depending on its type: CF vs CVF
     if "budget_level" in params:
         budget = utils.get_defense_budget(params["budget_level"])
-        return FirefighterGame(params["n_points"], seed, params["n_fires"],
-                               budget=budget, graph_type=graph)
-    return FirefighterGame(params["n_points"], seed, params["n_fires"],
-                           params["n_firefighters"], graph_type=graph)
+        return FirefighterGame(params["n_points"], seed, params["n_fires"], budget=budget, graph_type=graph)
+    
+    return FirefighterGame(params["n_points"], seed, params["n_fires"], params["n_firefighters"], graph_type=graph)
 
 
 def compute_T(game, params, T_type):
+    # as make_game, compute T based on the type of game
     if "budget_level" in params:
-        bounds = utils.get_T_max_CVFG(game.V, game.F, None, game.c, game.B)
+        T = utils.get_T_max_CVFG(game.V, game.F, None, game.c, game.B)
     else:
-        bounds = utils.get_T_max(params["n_points"], params["n_fires"], params["n_firefighters"])
-    return max(1, bounds[T_type])
+        T = utils.get_T_max(params["n_points"], params["n_fires"], params["n_firefighters"])
+    
+    assert T[T_type] > 0, f"selected T: {T[T_type]} is not feasible"
+
+    return T[T_type]
 
 def variant_columns(variant):
     columns = {}
@@ -103,6 +107,7 @@ def run_experiment(name, exp, out_dir="results", time_limit=300):
 
     return pd.DataFrame(rows)
 
+# graphic test to understand the correct behavior of the models directly oin small graphs
 def run_graphic_test(name, exp, out_dir="figures"):
     models = exp["model"] 
     graphs = exp["graphs"]
@@ -126,6 +131,7 @@ def run_graphic_test(name, exp, out_dir="figures"):
 
         utils.graph_animation(game, file_name)
 
+# simple images of delaunay vs gabriel
 def generate_sample_graph(graph_type, plot_dir):
     game = FirefighterGame(graph_type=graph_type)
     os.makedirs(plot_dir, exist_ok=True)
@@ -139,9 +145,15 @@ LABELS = {
     "model_1": "CF base (Develin & Hartke)",
     "model_2": "Ramos et al. (2020)",
     "model_3": "CFG best (2026)",
+    "model_4": "CF1 best (2026)",
+    "model_5": "CF2 best (2026)",
+    "model_1_V": "CVFG base",
+    "model_2_V": "CVFG best",
+    "model_3_V": "CVF1 best",
+    "model_4_V": "CVF2 best",
 }
 
-
+# plot function for the scalability analysis
 def plot_metric(results, column, ylabel, path, log=False):
     fig, ax = plt.subplots(figsize=(8, 5))
 
