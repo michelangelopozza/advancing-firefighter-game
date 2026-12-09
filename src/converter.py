@@ -1,6 +1,7 @@
 EPS = 1e-3
 
 def convert_status(game, T, b, d, *args):
+    # for CFG and CVFG: take the first index when the variable is 1
     V = game.V
 
     burn = {i: None for i in V}
@@ -19,6 +20,7 @@ def convert_status(game, T, b, d, *args):
     return burn, defense
 
 def convert_indicator(game, T, b_hat, d_hat, *args):
+    # for CFG and CVFG: take the index when the variable is 1
     V = game.V
     
     burn = {i: None for i in V}
@@ -61,8 +63,10 @@ def convert_firepath(game, T, x, d, *args):
     for t in range(1, T + 1):
         for i in V:
             sum_b[i] += arrived[i, t]
+            # when the sum of the fire contributes is >= 1 - eps we can consider the node burned
             if burn[i] is None and sum_b[i] >= 1 - EPS:
                 burn[i] = t
+            # same for defense
             if defense[i] is None and d[i, t].X >= 1 - EPS:
                 defense[i] = t
 
