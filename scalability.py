@@ -1,14 +1,20 @@
 import argparse
 import os
 
-from src.configurations import EXPERIMENTS_SCALABILITY, SCALABILITY_GRAPHS
+from src.configurations import EXPERIMENTS_SCALABILITY, SCALABILITY_GRAPHS, SCALABILITY_GRAPHS_V
 from src.run import run_experiment, plot_metric
 from src.tables import summarize, save_table
 from src.tables_configuration import TABLES
 
 """
-    Implementation of the paper   
-    "Advancing firefighter games: novel integer programming formulations and the cost-value model" 
+    Implementation of the paper
+    "Advancing firefighter games: novel integer programming formulations and the cost-value model"
+
+    Scalability analysis: given the configurations in configurations.py, it provides:
+        - tables in results/scalability/test_x
+        - figures in figures/scalability/ for the analysis of base vs best model of both games (CF and CV)
+
+    NOTE: the args passed by command line were useful for single tests, the full run takes approx 50 hours
 """
 
 PLOT_PATH = "figures/scalability"
@@ -31,13 +37,26 @@ def run(name, time_limit, save_path):
     
     table.to_csv(f"{save_path}/{name}_table.csv", index=False)
     
-    # using unpack operator ** to pass the different arguments of the settings to the function
     save_table(
         table, 
         f"{save_path}/{name}_table", 
         group_rule, 
         **settings
     )
+
+def perform_scalability(experiments):
+    results = {}
+    for name, exp in experiments.items():
+        out_dir = f"{PLOT_PATH}/{name}"
+        os.makedirs(out_dir, exist_ok=True)
+        results[name] = run_experiment(name, exp, out_dir=out_dir, time_limit=3600)
+
+    return results
+
+def make_plots(results, type_exp):
+    plot_metric(results, "time", "mean solution time [s]", f"{PLOT_PATH}/time_{type_exp}.png", log=True)
+    plot_metric(results, "vars", "number of variables", f"{PLOT_PATH}/vars_{type_exp}.png")
+    plot_metric(results, "constraints", "number of constraints", f"{PLOT_PATH}/constrs_{type_exp}.png")
 
 
 if __name__ == "__main__":
@@ -62,14 +81,15 @@ if __name__ == "__main__":
             os.makedirs(results_path_exp, exist_ok=True)
             run(name, args.limit, results_path_exp)
 
-    else:
-        results = {}
-        for name, exp in SCALABILITY_GRAPHS.items():
-            out_dir = f"{PLOT_PATH}/{name}"
-            os.makedirs(out_dir, exist_ok=True)
-            results[name] = run_experiment(name, exp, out_dir=out_dir, time_limit=3600)
+        results_CF = perform_scalability(SCALABILITY_GRAPHS)
+        make_plots(results_CF, "CF")
 
-        plot_metric(results, "time", "mean solution time [s]", f"{PLOT_PATH}/time.png", log=True)
-        plot_metric(results, "vars", "number of variables", f"{PLOT_PATH}/vars.png", log=True)
-        plot_metric(results, "constraints", "number of constraints", f"{PLOT_PATH}/constrs.png", log=True)
-        
+        results_CV = perform_scalability(SCALABILITY_GRAPHS_V)
+        make_plots(results_CV, "CV")
+
+    else:
+        results_CF = perform_scalability(SCALABILITY_GRAPHS)
+        make_plots(results_CF, "CF")
+
+        # results_CV = perform_scalability(SCALABILITY_GRAPHS_V)
+        # make_plots(results_CV, "CV")
