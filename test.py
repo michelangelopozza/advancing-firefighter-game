@@ -51,13 +51,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--test", type=str, default="all")
     parser.add_argument("--limit", type=int, default=200)
-    parser.add_argument("--graphic", action="store_false")
     args = parser.parse_args()
-
-    if args.graphic:
-        for name, exp in GRAPHIC_EXPERIMENTS.items():
-            print(f"Animations for {name}...")
-            run_graphic_test(name, exp, out_dir=PLOT_PATH)
 
     if args.test == "all":
         names = list(TABLES) 
@@ -72,3 +66,7 @@ if __name__ == "__main__":
         results_path_exp = f"{RESULTS_PATH}/{name}"
         os.makedirs(results_path_exp, exist_ok=True)
         run(name, args.limit, results_path_exp)
+
+    for name, exp in GRAPHIC_EXPERIMENTS.items():
+            print(f"Animations for {name}...")
+            run_graphic_test(name, exp, out_dir=PLOT_PATH)
