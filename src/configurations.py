@@ -2,8 +2,9 @@ from itertools import product
 
 SEEDS = [57, 4, 322]
 
+# all the values of the dictionary of each experiment must be insert into [] because of the product used in the run function
 def grid(**axes):
-    """grid(a=[1,2], b=[3]) -> [{'a':1,'b':3}, {'a':2,'b':3}]"""
+    #grid(a=[1,2], b=[3]) ==> [{'a':1,'b':3}, {'a':2,'b':3}]
     return [dict(zip(axes.keys(), values)) for values in product(*axes.values())]
 
 
@@ -47,8 +48,20 @@ TABLE15_PARAMS = (
 
 # group_by defines the values on the left
 
+"""
+    How to build an experiment:
+    
+    experiment_n: {
+        "model": [model to test],
+        "graphs": [graphs to test],
+        "T_max": [T_type to use],
+        "seeds": [seeds for each row of the experiment],
+        "variant": [preprocessing, relax, other_constraint, ...],
+        "params": [computational parameters: n_nodes, n_firefighter, ...]
+        "group_by": [how to group values in the final tables]
+    }
+"""
 EXPERIMENTS_TEST = {
-    # 5 min
     "test_1": {
         "model": ["CFG"],
         "graphs": ["gabriel", "delaunay"],  
@@ -59,7 +72,6 @@ EXPERIMENTS_TEST = {
         "group_by": ["n_points", "n_fires", "n_firefighters"],
     },
     
-    # 5 min
     "test_2": {
         "model": ["CFG"],
         "graphs": ["gabriel", "delaunay"],  
@@ -70,7 +82,6 @@ EXPERIMENTS_TEST = {
         "group_by": ["T_max", "n_points"],
     },
     
-    # 1 hour
     "test_3": {
         "model": ["CFG"],
         "graphs": ["gabriel", "delaunay"],  
@@ -81,7 +92,6 @@ EXPERIMENTS_TEST = {
         "group_by": ["relax"],
     },
     
-    # 2 hours
     "test_4": {
         "model": ["CFG"],
         "graphs": ["gabriel", "delaunay"],
@@ -95,7 +105,6 @@ EXPERIMENTS_TEST = {
         "group_by": ["preprocessing", "defense", "other_constraints"],
     },
     
-    # 2 hours
     "test_5": {
         "model": ["CF1"],
         "graphs": ["gabriel", "delaunay"],  
@@ -106,7 +115,6 @@ EXPERIMENTS_TEST = {
         "group_by": ["preprocessing", "defense", "other_constraints"],
     },
     
-    # 2 hours
     "test_6": {
         "model": ["CF2"],
         "graphs": ["gabriel", "delaunay"],  
@@ -120,7 +128,6 @@ EXPERIMENTS_TEST = {
         "group_by": ["preprocessing", "defense", "other_constraints"],
     },
     
-    # 2 hours
     "test_7": {
         "model": ["CFG", "CF1", "CF2"],
         "graphs": ["delaunay"],
@@ -131,7 +138,6 @@ EXPERIMENTS_TEST = {
         "group_by": ["degree", "preprocessing", "n_points"],
     },
 
-    # 5 min
     "test_8": {
         "model": ["CVFG"],
         "graphs": ["gabriel", "delaunay"],  
@@ -142,7 +148,6 @@ EXPERIMENTS_TEST = {
         "group_by": ["n_points", "n_fires", "budget_level"],
     },
 
-    # 5 min
     "test_9": {
         "model": ["CVFG"],
         "graphs": ["gabriel"],
@@ -153,7 +158,6 @@ EXPERIMENTS_TEST = {
         "group_by": ["T_max", "n_points"],
     },
 
-    # 1 hour
     "test_10": {
         "model": ["CVFG"],
         "graphs": ["gabriel", "delaunay"],
@@ -164,7 +168,6 @@ EXPERIMENTS_TEST = {
         "group_by": ["T_max", "n_points", "n_fires"],
     },
 
-    # 1 hour
     "test_11": {
         "model": ["CVFG"],
         "graphs": ["gabriel", "delaunay"],  
@@ -175,7 +178,6 @@ EXPERIMENTS_TEST = {
         "group_by": ["relax"],
     },
 
-    # 2 hours
     "test_12a": {
         "model": ["CVFG"],
         "graphs": ["gabriel", "delaunay"],
@@ -195,7 +197,6 @@ EXPERIMENTS_TEST = {
         "group_by": ["monotone", "preprocessing", "defense", "other_constraints"],
     },
 
-    # 2 hours
     "test_12b": {
         "model": ["CVFG"],
         "graphs": ["gabriel", "delaunay"],
@@ -210,7 +211,6 @@ EXPERIMENTS_TEST = {
         "group_by": ["preprocessing", "other_constraints"],
     },
 
-    # 2 hours
     "test_13": {
         "model": ["CVF1"],
         "graphs": ["gabriel", "delaunay"],
@@ -224,7 +224,6 @@ EXPERIMENTS_TEST = {
         "group_by": ["preprocessing", "other_constraints"],
     },
 
-    # 2 hours
     "test_14a": {
         "model": ["CVF2"],
         "graphs": ["gabriel", "delaunay"],
@@ -239,7 +238,6 @@ EXPERIMENTS_TEST = {
         "group_by": ["preprocessing", "defense", "monotone"],
     },
 
-    # 2 hours
     "test_14b": {
         "model": ["CVF2"],
         "graphs": ["gabriel", "delaunay"],
@@ -254,7 +252,6 @@ EXPERIMENTS_TEST = {
         "group_by": ["preprocessing", "defense", "monotone", "other_constraints"],
     },
     
-    # 2 hours
     "test_15": {
         "model": ["CVFG", "CVF1", "CVF2"],
         "graphs": ["delaunay"],
@@ -314,7 +311,7 @@ TABLE15_PARAMS_SCA = (
 )
 
 EXPERIMENTS_SCALABILITY = {
-    # 5 min
+    
     "test_1": {
         "model": ["CFG"],
         "graphs": ["gabriel", "delaunay"],  
@@ -325,7 +322,6 @@ EXPERIMENTS_SCALABILITY = {
         "group_by": ["n_points", "n_fires", "n_firefighters"],
     },
     
-    # 5 min
     "test_2": {
         "model": ["CFG"],
         "graphs": ["gabriel", "delaunay"],  
@@ -336,7 +332,6 @@ EXPERIMENTS_SCALABILITY = {
         "group_by": ["T_max", "n_points"],
     },
     
-    # 1 hour
     "test_3": {
         "model": ["CFG"],
         "graphs": ["gabriel", "delaunay"],  
@@ -347,7 +342,6 @@ EXPERIMENTS_SCALABILITY = {
         "group_by": ["relax"],
     },
     
-    # 2 hours
     "test_4": {
         "model": ["CFG"],
         "graphs": ["gabriel", "delaunay"],
@@ -361,7 +355,6 @@ EXPERIMENTS_SCALABILITY = {
         "group_by": ["preprocessing", "defense", "other_constraints"],
     },
     
-    # 2 hours
     "test_5": {
         "model": ["CF1"],
         "graphs": ["gabriel", "delaunay"],  
@@ -372,7 +365,6 @@ EXPERIMENTS_SCALABILITY = {
         "group_by": ["preprocessing", "defense", "other_constraints"],
     },
     
-    # 2 hours
     "test_6": {
         "model": ["CF2"],
         "graphs": ["gabriel", "delaunay"],  
@@ -386,7 +378,6 @@ EXPERIMENTS_SCALABILITY = {
         "group_by": ["preprocessing", "defense", "other_constraints"],
     },
     
-    # 2 hours
     "test_7": {
         "model": ["CFG", "CF1", "CF2"],
         "graphs": ["delaunay"],
@@ -397,7 +388,6 @@ EXPERIMENTS_SCALABILITY = {
         "group_by": ["degree", "preprocessing", "n_points"],
     },
 
-    # 5 min
     "test_8": {
         "model": ["CVFG"],
         "graphs": ["gabriel", "delaunay"],  
@@ -408,7 +398,6 @@ EXPERIMENTS_SCALABILITY = {
         "group_by": ["n_points", "n_fires", "budget_level"],
     },
 
-    # 5 min
     "test_9": {
         "model": ["CVFG"],
         "graphs": ["gabriel"],
@@ -419,7 +408,6 @@ EXPERIMENTS_SCALABILITY = {
         "group_by": ["T_max", "n_points"],
     },
 
-    # 1 hour
     "test_10": {
         "model": ["CVFG"],
         "graphs": ["gabriel", "delaunay"],
@@ -430,7 +418,6 @@ EXPERIMENTS_SCALABILITY = {
         "group_by": ["T_max", "n_points", "n_fires"],
     },
 
-    # 1 hour
     "test_11": {
         "model": ["CVFG"],
         "graphs": ["gabriel", "delaunay"],  
@@ -441,7 +428,6 @@ EXPERIMENTS_SCALABILITY = {
         "group_by": ["relax"],
     },
 
-    # 2 hours
     "test_12a": {
         "model": ["CVFG"],
         "graphs": ["gabriel", "delaunay"],
@@ -461,7 +447,6 @@ EXPERIMENTS_SCALABILITY = {
         "group_by": ["monotone", "preprocessing", "defense", "other_constraints"],
     },
 
-    # 2 hours
     "test_12b": {
         "model": ["CVFG"],
         "graphs": ["gabriel", "delaunay"],
@@ -476,7 +461,6 @@ EXPERIMENTS_SCALABILITY = {
         "group_by": ["preprocessing", "other_constraints"],
     },
 
-    # 2 hours
     "test_13": {
         "model": ["CVF1"],
         "graphs": ["gabriel", "delaunay"],
@@ -490,7 +474,6 @@ EXPERIMENTS_SCALABILITY = {
         "group_by": ["preprocessing", "other_constraints"],
     },
 
-    # 2 hours
     "test_14a": {
         "model": ["CVF2"],
         "graphs": ["gabriel", "delaunay"],
@@ -505,7 +488,6 @@ EXPERIMENTS_SCALABILITY = {
         "group_by": ["preprocessing", "defense", "monotone"],
     },
 
-    # 2 hours
     "test_14b": {
         "model": ["CVF2"],
         "graphs": ["gabriel", "delaunay"],
@@ -520,7 +502,6 @@ EXPERIMENTS_SCALABILITY = {
         "group_by": ["preprocessing", "defense", "monotone", "other_constraints"],
     },
     
-    # 2 hours
     "test_15": {
         "model": ["CVFG", "CVF1", "CVF2"],
         "graphs": ["delaunay"],
@@ -533,7 +514,7 @@ EXPERIMENTS_SCALABILITY = {
 
 }
 
-SCALABILITY_GRID = grid(n_points=[20, 50, 100, 150], n_fires=[1], n_firefighters=[1], degree=[None])
+SCALABILITY_GRID = grid(n_points=[20, 30, 50, 80, 100, 120, 150], n_fires=[1], n_firefighters=[1], degree=[None])
 
 SCALABILITY_GRAPHS = {
     "model_1": {
@@ -541,7 +522,7 @@ SCALABILITY_GRAPHS = {
         "graphs": ["delaunay"],  
         "T_max": [0],
         "seeds": SEEDS,
-        "variants": [{}],
+        "variants": grid(relax=["none"], preprocessing=[False], defense=["3.1f"], other_constraints=[[]]),
         "params": SCALABILITY_GRID
     },
 
@@ -559,7 +540,65 @@ SCALABILITY_GRAPHS = {
         "graphs": ["delaunay"],  
         "T_max": [4],
         "seeds": SEEDS,
-        "variants": grid(relax=["defense"], defense=["3.2"], other_constraints=[["3.1e_alpha"]]),
+        "variants": grid(relax=["defense"], preprocessing=[False], defense=["3.2"], other_constraints=[["3.1e_alpha"]]),
         "params": SCALABILITY_GRID
-    }
+    },
+
+    "model_4": {
+        "model": ["CF1"], 
+        "graphs": ["delaunay"], 
+        "T_max": [4], 
+        "seeds": SEEDS,
+        "variants": grid(relax=["defense"], preprocessing=[True], defense=["3.5b"], other_constraints=[[]]),
+        "params": SCALABILITY_GRID
+    },
+
+    "model_5": {
+        "model": ["CF2"], 
+        "graphs": ["delaunay"], 
+        "T_max": [4], 
+        "seeds": SEEDS,
+        "variants": grid(relax=["defense"], preprocessing=[False], defense=["3.1f"], other_constraints=[["3.12_alpha"]]),
+        "params": SCALABILITY_GRID
+    },
 }
+
+SCALABILITY_GRID_V = grid(n_points=[20, 30, 50, 80, 100, 120, 150], n_fires=[1], budget_level=[1], degree=[None])
+
+SCALABILITY_GRAPHS_V = {
+    "model_1_V": {
+        "model": ["CVFG"], 
+        "graphs": ["delaunay"], 
+        "T_max": [0], 
+        "seeds": SEEDS,
+        "variants": grid(relax=["none"], preprocessing=[False], defense=["4.1e"], monotone=[["4.1c"]], other_constraints=[[]]),
+        "params": SCALABILITY_GRID_V
+    },
+    
+    "model_2_V": {
+        "model": ["CVFG"], 
+        "graphs": ["delaunay"], 
+        "T_max": [5], 
+        "seeds": SEEDS,
+        "variants": grid(relax=["none"], preprocessing=[False], defense=["4.2"], monotone=[["4.1c"]], other_constraints=[[]]),
+        "params": SCALABILITY_GRID_V
+    },
+
+    "model_3_V": {
+        "model": ["CVF1"],
+        "graphs": ["delaunay"],
+        "T_max": [5],
+        "seeds": SEEDS,
+        "variants": grid(relax=["none"], preprocessing=[True], defense=["4.1e"], monotone=[["4.1c"]], other_constraints=[[]]),
+        "params": SCALABILITY_GRID_V
+    },
+
+    "model_4_V": {
+        "model": ["CVF2"],
+        "graphs": ["delaunay"],
+        "T_max": [5],
+        "seeds": SEEDS,
+        "variants": grid(relax=["none"], preprocessing=[False], defense=["4.2"], monotone=[["4.1c"]], other_constraints=[[]]),
+        "params": SCALABILITY_GRID_V
+    },
+}   
