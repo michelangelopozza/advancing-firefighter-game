@@ -1,13 +1,10 @@
-graph,time,status,optimal,feasible,gap,obj,T_opt,n_burned,vars,constraints,n_points,n_fires,n_firefighters,degree,model,seed,T_max,T,p_burn,variant
-delaunay,0.19336390495300293,2,1,1,0.0,11.0,4,11,840,3180,20,1,1,5.3,CFG,57,0,20,55.0,{}
-delaunay,0.5299677848815918,2,1,1,0.0,12.0,5,12,840,3180,20,1,1,5.3,CFG,4,0,20,60.0,{}
-delaunay,0.22263002395629883,2,1,1,0.0,14.0,4,14,840,3180,20,1,1,5.3,CFG,322,0,20,70.0,{}
-delaunay,9.267807006835938,2,1,1,0.0,33.0,7,33,5100,21250,50,1,1,5.3,CFG,57,0,50,66.0,{}
-delaunay,10.628993034362793,2,1,1,0.0,34.0,7,34,5100,21150,50,1,1,5.3,CFG,4,0,50,68.0,{}
-delaunay,4.5457329750061035,2,1,1,0.0,28.0,6,28,5100,20950,50,1,1,5.3,CFG,322,0,50,56.0,{}
-delaunay,328.3026850223541,2,1,1,0.0,74.0,10,74,20200,87300,100,1,1,5.3,CFG,57,0,100,74.0,{}
-delaunay,172.299232006073,2,1,1,0.0,80.0,10,80,20200,86700,100,1,1,5.3,CFG,4,0,100,80.0,{}
-delaunay,193.41237688064575,2,1,1,0.0,80.0,9,80,20200,87700,100,1,1,5.3,CFG,322,0,100,80.0,{}
-delaunay,3600.0564498901367,9,0,1,17.117117117117118,111.0,13,111,45300,197550,150,1,1,5.3,CFG,57,0,150,74.0,{}
-delaunay,2226.043869972229,2,1,1,0.0,103.0,11,103,45300,197850,150,1,1,5.3,CFG,4,0,150,68.66666666666667,{}
-delaunay,1534.7939720153809,2,1,1,0.0,106.0,11,106,45300,196950,150,1,1,5.3,CFG,322,0,150,70.66666666666667,{}
+graph,time,status,optimal,feasible,gap,obj,T_opt,n_burned,vars,constraints,n_points,n_fires,n_firefighters,degree,model,seed,T_max,T,p_burn,relax,preprocessing,defense,other_constraints,variant
+delaunay,0.027994871139526367,2,1,1,0.0,7.0,3,7,220,650,10,1,1,5.3,CFG,57,0,10,70.0,none,False,3.1f,none,"{'relax': 'none', 'preprocessing': False, 'defense': '3.1f', 'other_constraints': []}"
+delaunay,0.029332876205444336,2,1,1,0.0,7.0,3,7,220,630,10,1,1,5.3,CFG,4,0,10,70.0,none,False,3.1f,none,"{'relax': 'none', 'preprocessing': False, 'defense': '3.1f', 'other_constraints': []}"
+delaunay,0.027519941329956055,2,1,1,0.0,6.0,4,6,220,630,10,1,1,5.3,CFG,322,0,10,60.0,none,False,3.1f,none,"{'relax': 'none', 'preprocessing': False, 'defense': '3.1f', 'other_constraints': []}"
+delaunay,0.14840102195739746,2,1,1,0.0,11.0,4,11,840,2780,20,1,1,5.3,CFG,57,0,20,55.0,none,False,3.1f,none,"{'relax': 'none', 'preprocessing': False, 'defense': '3.1f', 'other_constraints': []}"
+delaunay,0.5395770072937012,2,1,1,0.0,12.0,5,12,840,2780,20,1,1,5.3,CFG,4,0,20,60.0,none,False,3.1f,none,"{'relax': 'none', 'preprocessing': False, 'defense': '3.1f', 'other_constraints': []}"
+delaunay,0.4693570137023926,2,1,1,0.0,14.0,4,14,840,2780,20,1,1,5.3,CFG,322,0,20,70.0,none,False,3.1f,none,"{'relax': 'none', 'preprocessing': False, 'defense': '3.1f', 'other_constraints': []}"
+delaunay,0.508976936340332,2,1,1,0.0,16.0,6,16,1860,6450,30,1,1,5.3,CFG,57,0,30,53.333333333333336,none,False,3.1f,none,"{'relax': 'none', 'preprocessing': False, 'defense': '3.1f', 'other_constraints': []}"
+delaunay,1.765974998474121,2,1,1,0.0,21.0,5,21,1860,6390,30,1,1,5.3,CFG,4,0,30,70.0,none,False,3.1f,none,"{'relax': 'none', 'preprocessing': False, 'defense': '3.1f', 'other_constraints': []}"
+delaunay,2.078933000564575,2,1,1,0.0,14.0,5,14,1860,6450,30,1,1,5.3,CFG,322,0,30,46.666666666666664,none,False,3.1f,none,"{'relax': 'none', 'preprocessing': False, 'defense': '3.1f', 'other_constraints': []}"
