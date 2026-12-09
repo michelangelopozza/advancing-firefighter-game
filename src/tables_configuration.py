@@ -1,5 +1,17 @@
 from src.tables import format_config_changes, format_tmax
 
+# configuration/formatters for each table
+
+"""
+    "test_x": dict(
+        metrics=(evaluation metrics: right columns),
+        highlight=if true make the best values bold,
+        headers={rename the columns on the left},
+        blocks=types over the metrics columns: graphs or models, 
+        block_values=(values over the metrics columns, )    
+    ),
+"""
+
 TABLES = {
     "test_1": dict(
         metrics=("time", "gap", "opt", "T_opt", "burn"), 
