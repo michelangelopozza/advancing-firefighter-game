@@ -21,8 +21,6 @@ MIN_COORD = 0
 
 def getF(G, f):
     """
-        getF(G: Graph, f: number) -> list
-        
         Given a graph and the number of initially burning nodes, compute the average degree of the nodes
         and create an ordered list depending on the distance of the degree with respect to the average.
         Then, the first f nodes are picked and returned
@@ -38,6 +36,7 @@ def getF(G, f):
     return sorted_nodes[:f]
 
 def get_N_set(B, G):
+    # compute the set of neighbors of a set of nodes
     neighbors = set()
     for i in B:
         neighbors.update(G.neighbors(i))
@@ -47,25 +46,22 @@ def get_N_set(B, G):
 def get_V(G):
     return list(G.nodes())
 
+# function for updating the status of burning nodes
 def burnNodes(G, F):
-    
     for i in F:
         G.nodes[i]["status"] = Status.BURNING
     
     return G
 
+# function for updating the status of defended nodes
 def setDefenders(G, D):
-    
     for i in D:
         G.nodes[i]["status"] = Status.DEFENDED
         
     return G
 
+# Function to extract the five optimal Tmax to use in the optimization problems Reference 3.3
 def get_T_max(n, f, d):
-    """
-        Function to extract the five optimal Tmax to use in the optimization problems
-        Reference 3.3
-    """
     Tmax_0 = n
     Tmax_1 = n - f
     Tmax_2 = math.ceil(n/d)
@@ -81,6 +77,7 @@ def graph_animation(game, file_name):
 
     fig, ax = plt.subplots(figsize=(8,8))
 
+    # choose update depending of CF vs CV
     update = update_graph_frame if game.B is None else update_graph_frame_value_function
 
     anim = animation.FuncAnimation(
@@ -152,6 +149,7 @@ def plot_graph(ax, G, points, title):
             color='black'
         )
 
+# support function fort the animation
 def update_graph_frame(frame, ax, game, G):
     
     if frame == 0:
@@ -169,19 +167,6 @@ def update_graph_frame(frame, ax, game, G):
         title = f"t={t}: burning nodes"
 
     plot_graph(ax, G, game.points, title)
-
-def preprocessing_b(game, T, b):
-    """
-        Take the dict of distances between all the nodes in G and the ones in the set F
-        For each node assign b[i, t].ub=0 for t<min_{j in F}(dist(i,j), T+1)
-        T+1 because time goes from 0 to T
-    """
-    distances = game.dist_F
-    V = game.V
-    for i in V:
-        for t in range(min(distances[i], T + 1)):
-            b[i, t].ub = 0
-    return b
 
 def preprocessing_CFG(game, T, b):
     """
@@ -201,25 +186,34 @@ def preprocessing_CF2(game, T, x):
     F = game.F
     N = game.N
 
+    # 1) t=1 => x(k, i, 1) = 0 for i in F, k in N(i)
     for i in F:
         for k in N[i]:
             x[k, i, 1].ub = 0
 
+    # 2) t=1 => x(i, j, 1) = 0 for j in N(i) and x(k, i, 1) = 0 for k in N(i)\F
     for i in (set(V)-set(F)):
         for j in N[i]:
             x[i, j, 1].ub = 0
         for k in (set(N[i])-set(F)):
             x[k, i, 1].ub = 0
 
+    # 3) t>=2 => fire cannot spread out or into vertices in F:
+    #            x(k, i, t) = x(i, k, t) = 0 for i in F, k in N(i), 2 <= t <= T
     for i in F:
         for k in N[i]:
             for t in range(2, T+1):
                 x[k, i, t].ub = 0
                 x[i, k, t].ub = 0
 
+    # 4) t>=2 => a fire cannot spread from a vertex i at time t if its dist(i, F) to the closest fire is >= t
+    #            x(i, j, t) = 0 for i in V, j in N(i), 2<=t<=dist(i, F)
+    # 5) t>=2 => a fire cannot spread into a vertex at time t if its distance to the closest fire is strictly greater than t:
+    #            x(j, i, t) = 0 for i in V, j in N(i), 2<=t<dist(i, F)
     distances = game.dist_F
     for i in V:
         for j in N[i]:
+            # add check on dist and T
             for t in range(2, min(distances[i]+1, T+1)):
                 x[i, j, t].ub = 0
             for t in range(2, min(distances[i], T+1)):
@@ -227,6 +221,8 @@ def preprocessing_CF2(game, T, x):
     return x
 
 def get_cost_value(V, F, seed):
+    # costs draw randomly in [5,25], ref 4.5
+    # values draw randomly in [0.5c_i, 1.5c_i]
     c = {i:0 for i in V}
     v = {i:0 for i in V}
     np.random.seed(seed)
@@ -239,6 +235,7 @@ def get_cost_value(V, F, seed):
     return c, v
 
 def get_defense_budget(n_firefighters):
+    # ref 4.5 B=25*(d+1)/2
     return 25*(n_firefighters+1)/2
 
 def update_graph_frame_value_function(frame, ax, game, G):
@@ -303,8 +300,14 @@ def plot_graph_value_function(ax, G, points, c, v, s, title):
         elif G.nodes[i]['status'].value == 'burning':
             color = 'red' 
         else:
-            s_frac = s[i]/c[i] if c[i] > 0 else 0
+            # s[i]: cost spend on the defense of a node
+            # c[i]: total cost of a node
+            if c[i] > 0:
+                s_frac = s[i]/c[i]  
+            else:
+                s_frac = 0
             if s_frac > 0:
+                # 0.8 as the max is very similar to darkblue used in the total defended nodes
                 color = cm.Blues(0.2+0.6*min(s_frac, 1)) 
         
         ax.scatter(
@@ -330,6 +333,7 @@ def plot_graph_value_function(ax, G, points, c, v, s, title):
         )
 
 def get_largest_k(c, B, n_points, f, T):
+    # ref 4.2
     c_sorted = dict(sorted(c.items(), key=lambda item: item[1]))
     c_sorted_values = list(c_sorted.values())
     c_gamma = {i: c_sorted_values[i-1] for i in range(1, len(c_sorted)+1)}
@@ -346,6 +350,7 @@ def get_largest_k(c, B, n_points, f, T):
     return k            
 
 def get_largest_r(c, B, n_points):
+    # useful for T_4, ref 4.2
     c_sorted = dict(sorted(c.items(), key=lambda item: item[1], reverse=True))
     c_sorted_values = list(c_sorted.values())
     c_sigma = {i: c_sorted_values[i-1] for i in range(1, len(c_sorted)+1)}
@@ -361,6 +366,7 @@ def get_largest_r(c, B, n_points):
     return r-1
 
 def get_largest_t(c, B, n_points, f):
+    # useful for T_5, ref 4.2
     c_sorted = dict(sorted(c.items(), key=lambda item: item[1]))
     c_sorted_values = list(c_sorted.values())
     c_gamma = {i: c_sorted_values[i-1] for i in range(1, len(c_sorted)+1)}
