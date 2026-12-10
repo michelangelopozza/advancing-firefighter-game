@@ -9,6 +9,12 @@ from src.tables_configuration import TABLES
 """
     Implementation of the paper   
     "Advancing firefighter games: novel integer programming formulations and the cost-value model" 
+
+    Test: given the configurations in configurations.py, it provides:
+        - tables in results/test/test_x
+        - figures in figures/test/ for the base graph and simple animations with each model
+
+    NOTE: the args passed by command line were useful for single tests
 """
 
 PLOT_PATH = "figures/test"
