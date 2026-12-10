@@ -286,7 +286,7 @@ def CF2(game, T, relax="none", alpha=0.1, beta=0.5, preprocessing=False, defense
         for r in range(max(1, t-2),t+1)) for i in (set(V)-set(F)) 
         for j in N[i] if j not in F for t in range(2, T+1)),
         name="3.11c"
-    ) # Ho aggiunto j not in F!!!! Prepara spiegazione relativa all'infeasibility del problema
+    )
 
     # 3.11d -> no spontaneous ignition constraint
     for i in (set(V)-set(F)):
