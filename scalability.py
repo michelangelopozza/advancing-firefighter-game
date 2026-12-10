@@ -63,33 +63,24 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--test", type=str, default="all")
     parser.add_argument("--limit", type=int, default=300)
-    parser.add_argument("--graphic", action="store_true")
     args = parser.parse_args()
 
-    if not args.graphic:
-        if args.test == "all":
-            names = list(TABLES) 
-        else:
-            names = [args.test]
-        for name in names:
-            if name not in TABLES:
-                parser.error(f"Test '{name}' is not available. Use one of these: {', '.join(TABLES)}")
-
-        os.makedirs(RESULTS_PATH, exist_ok=True)
-        for name in names:
-            results_path_exp = f"{RESULTS_PATH}/{name}"
-            os.makedirs(results_path_exp, exist_ok=True)
-            run(name, args.limit, results_path_exp)
-
-        results_CF = perform_scalability(SCALABILITY_GRAPHS)
-        make_plots(results_CF, "CF")
-
-        results_CV = perform_scalability(SCALABILITY_GRAPHS_V)
-        make_plots(results_CV, "CV")
-
+    if args.test == "all":
+        names = list(TABLES) 
     else:
-        results_CF = perform_scalability(SCALABILITY_GRAPHS)
-        make_plots(results_CF, "CF")
+        names = [args.test]
+    for name in names:
+        if name not in TABLES:
+            parser.error(f"Test '{name}' is not available. Use one of these: {', '.join(TABLES)}")
 
-        # results_CV = perform_scalability(SCALABILITY_GRAPHS_V)
-        # make_plots(results_CV, "CV")
+    os.makedirs(RESULTS_PATH, exist_ok=True)
+    for name in names:
+        results_path_exp = f"{RESULTS_PATH}/{name}"
+        os.makedirs(results_path_exp, exist_ok=True)
+        run(name, args.limit, results_path_exp)
+
+    results_CF = perform_scalability(SCALABILITY_GRAPHS)
+    make_plots(results_CF, "CF")
+
+    results_CV = perform_scalability(SCALABILITY_GRAPHS_V)
+    make_plots(results_CV, "CV")
