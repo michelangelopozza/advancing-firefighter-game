@@ -1,7 +1,5 @@
 # Advancing Firefighter games - Mathematical Optimisation project
 
-Project for the Mathematical Optimisation exam. I implemented in Python with Gurobi the models from the paper:
-
 > Baldomero-Naranjo, Kalcsics, Rodríguez-Chía, Wedderburn – *Advancing firefighter games: novel integer programming formulations and the cost-value model*, Annals of Operations Research (2026).
 
 In the firefighter game a fire starts from some nodes of a graph and at each time step it spreads to the neighbours. At each step some nodes can be defended, and a defended node never burns. The goal is to minimise the number of burned nodes. The paper studies two versions:
@@ -74,7 +72,7 @@ python scalability.py
 ```
 
 
-Results are saved to CSV after every run, so if the execution stops nothing already computed is lost. At the end the PDF tables and the scalability plots (time, solved instances, number of variables and constraints) are generated.
+Results are saved to CSV after every run, so if the execution stops nothing already computed is lost. At the end the PDF tables and the scalability plots (time, number of variables and constraints) are generated.
 
 ## Notes
 
