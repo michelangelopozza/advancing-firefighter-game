@@ -24,7 +24,7 @@ src/
 
   - converter.py             gets from the solution the time each node burns or is defended
 
-  - FirefighterGame.py       class            representing an instance (graph, fires, budget) and solving it
+  - FirefighterGame.py       class representing an instance
 
   - graph_generation.py      support function for graph generations
 
@@ -36,7 +36,7 @@ src/
 
   - tables_configuration.py  settings of each table
 
-  - tables.py                builds the LaTeX/PDF tables from the CSV files
+  - tables.py                builds the latex and pdf tables from the CSV files
 
   - utils.py                 helper functions (bounds on T, preprocessing, costs, plots, animations)
 
