@@ -48,14 +48,14 @@ scalability.py             scalability analysis
 ## Requirements
 
 - Python 3.10 or newer
-- Gurobi with a valid licence (the free pip licence only works for the smallest instances)
+- Gurobi
 - The libraries in `requirements.txt`:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-- `pdflatex`, only to compile the tables to PDF.
+- `pdflatex`
 
 ## How to run
 
